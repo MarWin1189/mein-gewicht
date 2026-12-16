@@ -1,5 +1,5 @@
 // Bei jeder neuen Version die Zahl hochsetzen, sonst merken die Geräte die Änderung nicht.
-var CACHE = 'gewicht-v2';
+var CACHE = 'gewicht-v3';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
