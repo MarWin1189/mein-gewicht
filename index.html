@@ -200,6 +200,12 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
 .foot { margin: 0; font-size: 0.8125rem; color: var(--muted); }
 #net:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.remind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; padding: 12px 14px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); font: 500 0.9375rem/1.35 var(--f-body); }
+.remind span { flex: 1 1 14rem; min-width: 0; }
+.remind button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font: 600 0.9375rem/1 var(--f-body); cursor: pointer; }
+.entry .save.alt + .save.alt { margin-top: 10px; }
+.entry p.note { margin: 12px 0 0; }
 </style>
 </head>
 <body>
@@ -225,6 +231,11 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
           <p class="herodate" id="heroDate"></p>
           <p class="herosub" id="heroSub"></p>
         </section>
+
+        <div class="remind" id="bkRemind" hidden>
+          <span id="bkRemindTxt"></span>
+          <button type="button" id="bkRemindBtn">Jetzt sichern</button>
+        </div>
 
         <form id="f" class="entry" autocomplete="off" novalidate>
           <label for="w">Gewicht heute</label>
@@ -256,6 +267,19 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
           <button type="submit" class="save" id="save" disabled>Lade …</button>
           <p class="msg" id="msg" role="status"></p>
         </form>
+
+        <section aria-labelledby="h-bk">
+          <h2 id="h-bk">Sicherung</h2>
+          <div class="entry">
+            <p class="note" style="margin:0 0 4px">Alle Einträge liegen nur auf diesem Handy. Speichere sie als Datei, damit du sie nach dem Löschen der Browserdaten oder auf einem neuen Handy wieder einlesen kannst.</p>
+            <button type="button" class="save alt" id="bkExport">Sicherung speichern</button>
+            <button type="button" class="save alt" id="bkImport">Sicherung laden</button>
+            <input type="file" id="bkFile" accept=".json,application/json" hidden>
+            <p class="msg" id="bkMsg" role="status"></p>
+            <p class="note" id="bkLast"></p>
+            <p class="note" id="bkPersist"></p>
+          </div>
+        </section>
       </div>
 
       <!-- ===== Reiter 2: Trainingstagebuch ===== -->
@@ -1349,11 +1373,100 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
     }
   });
 
+  /* ---------- Sicherung: Export und Import ---------- */
+  var LS_BK = 'mein-gewicht-lastexport';
+  var persisted = null;
+  var lastBackup = function () { try { return Number(localStorage.getItem(LS_BK)) || 0; } catch (e) { return 0; } };
+  function bkMsg(text, isErr) { var m = $('bkMsg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
+  var hasData = function () { return entries.length + sessions.length + lifts.length > 0; };
+
+  function renderBackup() {
+    var last = lastBackup();
+    $('bkLast').textContent = last ? 'Letzte Sicherung: ' + dfLong.format(last) : 'Noch keine Sicherung gemacht.';
+    $('bkPersist').textContent = persisted === true ? 'Dauerhafter Speicher: aktiv.'
+      : persisted === false ? 'Dauerhafter Speicher: vom Browser nicht zugesagt. Mach deshalb regelmäßig eine Sicherung.' : '';
+    var days = last ? Math.floor((Date.now() - last) / 86400000) : null;
+    var due = hasData() && (!last || days >= 14);
+    $('bkRemind').hidden = !due;
+    if (due) $('bkRemindTxt').textContent = last
+      ? 'Deine letzte Sicherung ist ' + days + ' Tage her.'
+      : 'Du hast noch keine Sicherung deiner Einträge gemacht.';
+  }
+
+  function exportAll() {
+    var data = { app: 'mein-gewicht', version: 1, exported: new Date().toISOString(), weights: entries, sessions: sessions, lifts: lifts };
+    var name = 'mein-gewicht-sicherung-' + dayKey(Date.now()) + '.json';
+    try {
+      var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+      try { localStorage.setItem(LS_BK, String(Date.now())); } catch (e) {}
+      bkMsg('Sicherung heruntergeladen: ' + name + ' (meist im Ordner Downloads). Lege sie zusätzlich in deiner Cloud oder per E-Mail ab.');
+      renderBackup();
+    } catch (e) {
+      bkMsg('Die Sicherung konnte nicht erstellt werden.', true);
+    }
+  }
+
+  function mergeInto(target, incoming, ok) {
+    var have = {}, n = 0;
+    target.forEach(function (x) { have[x.id] = true; });
+    (Array.isArray(incoming) ? incoming : []).forEach(function (x) {
+      if (!ok(x)) return;
+      var id = x.id ? String(x.id) : String(x.t);
+      if (have[id]) return;
+      have[id] = true;
+      target.push(Object.assign({}, x, { id: id }));
+      n++;
+    });
+    target.sort(function (a, b) { return b.t - a.t; });
+    return n;
+  }
+
+  function importAll(text) {
+    var d;
+    try { d = JSON.parse(text); } catch (e) { d = null; }
+    if (!d || d.app !== 'mein-gewicht') { bkMsg('Das ist keine Sicherung dieser App.', true); return; }
+    if (!store || store.kind !== 'local') { bkMsg('Das Einlesen geht nur in der eigenständigen App.', true); return; }
+    var a = mergeInto(entries, d.weights, valid);
+    var b = mergeInto(sessions, d.sessions, validSess);
+    var c = mergeInto(lifts, d.lifts, validLift);
+    saveLocal(); saveSessions(); saveLifts();
+    render();
+    bkMsg(a + b + c === 0
+      ? 'Nichts Neues in dieser Datei. Alles war schon vorhanden.'
+      : 'Übernommen: ' + a + ' Körperwerte, ' + b + ' Trainingstage, ' + c + ' Einträge bei Road to 1 Mio. kg. Vorhandenes blieb unverändert.');
+  }
+
+  $('bkExport').addEventListener('click', exportAll);
+  $('bkRemindBtn').addEventListener('click', exportAll);
+  $('bkImport').addEventListener('click', function () { $('bkFile').click(); });
+  $('bkFile').addEventListener('change', function () {
+    var f = this.files && this.files[0], input = this;
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { importAll(String(r.result)); input.value = ''; };
+    r.onerror = function () { bkMsg('Die Datei konnte nicht gelesen werden.', true); input.value = ''; };
+    r.readAsText(f);
+  });
+
+  if (navigator.storage && navigator.storage.persisted) {
+    navigator.storage.persisted().then(function (p) { persisted = p; renderBackup(); }).catch(function () {});
+    document.addEventListener('pointerdown', function () {
+      if (persisted || !navigator.storage.persist) return;
+      navigator.storage.persist().then(function (ok) { persisted = !!ok; renderBackup(); }).catch(function () {});
+    }, { once: true });
+  }
+
   /* ---------- Gesamt ---------- */
   function render() {
     renderDaten();
     renderTraining();
     renderRoad();
+    renderBackup();
     if (!$('p-statistiken').hidden) renderStats();
   }
 
