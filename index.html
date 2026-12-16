@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mein Gewicht</title>
+<meta name="description" content="Gewicht, Umfänge, Trainingstagebuch und Road to 1.000.000 kg. Alle Daten bleiben auf deinem Gerät.">
+<meta name="theme-color" content="#EDF6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1815" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Grundlage für die eigenständige Seite */
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.upd { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 14px; background: var(--accent); color: var(--accent-fg); font: 500 0.9375rem/1.3 var(--f-body); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
+.upd button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent-fg); color: var(--accent); font: 600 0.9375rem/1 var(--f-body); cursor: pointer; }
+
+/* Layout: title, then three tabs (a row on phones, a left rail from 720px). Each tab is one narrow column: input first, results below. */
+:root {
+  --bg: #EDF6F2;
+  --surface: #FFFFFF;
+  --fg: #12302A;
+  --muted: #4F6E66;
+  --line: #CFE4DB;
+  --accent: #1A8470;
+  --accent-fg: #FFFFFF;
+  --soft: #D5F0E6;
+  --hero-a: #CFF1E3;
+  --hero-b: #E6F7F1;
+  --shadow: 0 1px 2px rgba(18, 48, 42, 0.06), 0 4px 14px rgba(18, 48, 42, 0.05);
+  --danger: #B3261E;
+  --f-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1815;
+    --surface: #14241F;
+    --fg: #E3F2EC;
+    --muted: #9DBBB1;
+    --line: #24403A;
+    --accent: #6FE0C5;
+    --accent-fg: #052A22;
+    --soft: #1B3A31;
+    --hero-a: #1D4338;
+    --hero-b: #152B25;
+    --shadow: none;
+    --danger: #FF8A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1815;
+  --surface: #14241F;
+  --fg: #E3F2EC;
+  --muted: #9DBBB1;
+  --line: #24403A;
+  --accent: #6FE0C5;
+  --accent-fg: #052A22;
+  --soft: #1B3A31;
+  --hero-a: #1D4338;
+  --hero-b: #152B25;
+  --shadow: none;
+  --danger: #FF8A80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 16px/1.45 var(--f-body);
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 460px; margin: 0 auto; display: grid; gap: 18px; min-width: 0; }
+.pages { display: grid; gap: 28px; min-width: 0; }
+.page { display: grid; gap: 28px; min-width: 0; }
+h1 { font: 700 1.25rem/1.2 var(--f-display); letter-spacing: -0.01em; margin: 0; }
+h2, h3 { font: 600 0.75rem/1.2 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+h3 { margin-top: 22px; }
+button, select { font-family: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.shell { display: grid; gap: 22px; min-width: 0; }
+.nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.nav a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 4px 3px; border-radius: 9px; color: var(--fg); text-decoration: none; font: 500 0.75rem/1.15 var(--f-body); hyphens: auto; }
+.nav a[aria-current="page"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+@media (min-width: 720px) {
+  main { max-width: 760px; }
+  .shell { grid-template-columns: 190px minmax(0, 460px); gap: 32px; justify-content: center; align-items: start; }
+  .nav { grid-template-columns: 1fr; position: sticky; top: 20px; }
+  .nav a { justify-content: flex-start; padding: 4px 12px; font-size: 1rem; }
+}
+
+.hero { padding: 22px 20px; border-radius: 20px; background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); border: 1px solid var(--line); }
+.hero p { margin: 0; }
+.hero .hello { font: 700 1.75rem/1.15 var(--f-display); letter-spacing: -0.02em; }
+.hero .herodate { margin-top: 6px; font-size: 0.9375rem; color: var(--muted); }
+.hero .herosub { margin-top: 14px; display: inline-block; padding: 8px 12px; border-radius: 999px; background: var(--surface); font: 500 0.875rem/1.3 var(--f-body); }
+
+.bar { height: 14px; margin-top: 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); }
+.hero .big { margin-top: 10px; font: 700 2.25rem/1.1 var(--f-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.preview { margin: 14px 0 0; font: 600 0.9375rem/1.3 var(--f-body); color: var(--accent); min-height: 1.3em; font-variant-numeric: tabular-nums; }
+.entry .wide { margin-top: 12px; }
+.entry .wide label { margin-bottom: 6px; }
+
+.entry { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+.entry label { display: block; font: 600 0.75rem/1.2 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.dial { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; align-items: center; }
+.step { height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); color: var(--fg); font: 500 1.5rem/1 var(--f-display); }
+.step:active { background: var(--line); }
+.reading { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; }
+#w { width: 5.4ch; min-width: 0; border: 0; background: transparent; color: var(--fg); font: 700 2.5rem/1.1 var(--f-display); text-align: center; font-variant-numeric: tabular-nums; padding: 4px 0; border-radius: 8px; }
+#w::placeholder, .fld input::placeholder { color: var(--muted); opacity: 0.55; }
+.unit { font: 500 1.1rem/1 var(--f-display); color: var(--muted); }
+.sub { margin: 18px 0 10px; font-size: 0.8125rem; color: var(--muted); }
+.girths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.girths label { margin-bottom: 6px; }
+.fld { display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); min-width: 0; }
+.fld input { flex: 1 1 auto; width: 100%; min-width: 0; border: 0; background: transparent; color: var(--fg); font: 600 1rem/1 var(--f-display); font-variant-numeric: tabular-nums; padding: 0; }
+.fld span { font-size: 0.75rem; color: var(--muted); }
+.fld input:focus-visible { outline: none; }
+.fld:focus-within { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.fld.txt input { font-family: var(--f-body); font-weight: 500; font-size: 1rem; }
+.save { margin-top: 16px; width: 100%; height: 52px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-fg); font: 600 1rem/1 var(--f-body); }
+.save:disabled { opacity: 0.55; cursor: default; }
+.save.alt { background: transparent; border: 1px solid var(--accent); color: var(--accent); height: 48px; margin-top: 14px; }
+.save.alt:disabled { border-color: var(--line); color: var(--muted); }
+.msg { min-height: 1.4em; margin: 10px 0 0; font-size: 0.875rem; color: var(--muted); }
+.msg.err { color: var(--danger); }
+.sel { display: block; width: 100%; height: 48px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: 500 1rem/1 var(--f-body); }
+.sel:focus-visible { border-color: var(--accent); }
+.pa-row { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; margin-top: 16px; }
+.pa-row label { margin-bottom: 6px; }
+
+.today { margin: 0 0 14px; font: 700 1.125rem/1.25 var(--f-display); }
+.todaysub { margin: -10px 0 14px; font-size: 0.8125rem; color: var(--muted); }
+
+.tablewrap { overflow-x: auto; }
+table.wk { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.wk th, table.wk td { padding: 11px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+table.wk thead th { font: 600 0.6875rem/1.25 var(--f-body); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); }
+table.wk tbody th { text-align: left; font-weight: 600; padding-left: 0; }
+table.wk td:last-child, table.wk thead th:last-child { padding-right: 0; }
+table.wk .u { color: var(--muted); font-weight: 400; font-size: 0.8125rem; margin-left: 4px; }
+table.wk td.diff { font-weight: 600; }
+.note { margin: 10px 0 0; font-size: 0.8125rem; color: var(--muted); }
+
+table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+table.cal th, table.cal td { text-align: center; padding: 4px 0; font-weight: 500; }
+table.cal thead th { font: 600 0.6875rem/1.2 var(--f-body); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+table.cal th.wk { width: 3.6rem; text-align: left; font: 400 0.8125rem/1.2 var(--f-body); color: var(--muted); }
+.dot2 { display: inline-block; width: 28px; height: 28px; border-radius: 50%; line-height: 28px; font-size: 0.75rem; color: var(--muted); }
+.dot2.on { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.dot2.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dot2.fut { opacity: 0.4; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tab { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--fg); font: 500 0.9375rem/1 var(--f-body); }
+.tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.stats div { min-width: 0; }
+.stats dt { font: 600 0.6875rem/1.25 var(--f-body); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.stats dd { margin: 4px 0 0; font: 700 1.25rem/1.2 var(--f-display); font-variant-numeric: tabular-nums; }
+
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .gl { stroke: var(--line); stroke-width: 1; }
+.chart .ln { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .ar { fill: var(--accent); fill-opacity: 0.12; stroke: none; }
+.chart .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.chart .bar { fill: var(--accent); }
+.chart .tx { fill: var(--muted); font: 400 11px var(--f-body); font-variant-numeric: tabular-nums; }
+.chart .tv { fill: var(--fg); font: 600 11px var(--f-body); font-variant-numeric: tabular-nums; }
+.hint { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+
+ul.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+ul.list li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.what { flex: 1 1 auto; min-width: 0; }
+.vals { font: 600 0.9375rem/1.35 var(--f-body); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.when { color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.val { flex: none; font: 700 1.125rem/1 var(--f-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.diff { flex: none; min-width: 3.6rem; text-align: right; font: 600 0.875rem/1 var(--f-body); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.del { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--muted); font: 500 0.875rem/1 var(--f-body); border-radius: 8px; }
+.del.armed { color: var(--danger); font-weight: 600; }
+ul.weeks li { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.5rem; gap: 12px; padding: 10px 0; font-variant-numeric: tabular-nums; }
+ul.weeks .r { text-align: right; }
+ul.weeks .wl { color: var(--muted); }
+ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
+.foot { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+#net:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+
+<main>
+  <h1>Mein Gewicht</h1>
+
+  <div class="shell">
+    <nav class="nav" aria-label="Bereiche">
+      <a href="#daten" id="n-daten">Meine Daten</a>
+      <a href="#training" id="n-training">Trainings&shy;tagebuch</a>
+      <a href="#statistiken" id="n-statistiken">Statistiken</a>
+      <a href="#road" id="n-road">Road to 1 Mio. kg</a>
+    </nav>
+
+    <div class="pages">
+
+      <!-- ===== Reiter 1: Meine Daten ===== -->
+      <div class="page" id="p-daten" hidden>
+        <section class="hero" aria-label="Begrüßung">
+          <p class="hello" id="hello"></p>
+          <p class="herodate" id="heroDate"></p>
+          <p class="herosub" id="heroSub"></p>
+        </section>
+
+        <form id="f" class="entry" autocomplete="off" novalidate>
+          <label for="w">Gewicht heute</label>
+          <div class="dial">
+            <button type="button" class="step" id="minus" aria-label="0,1 Kilogramm weniger">−</button>
+            <div class="reading">
+              <input id="w" type="text" inputmode="decimal" placeholder="0,0" aria-describedby="msg">
+              <span class="unit">kg</span>
+            </div>
+            <button type="button" class="step" id="plus" aria-label="0,1 Kilogramm mehr">+</button>
+          </div>
+
+          <p class="sub">Umfänge, nur wenn du sie gemessen hast</p>
+          <div class="girths">
+            <div>
+              <label for="belly">Bauch</label>
+              <div class="fld"><input id="belly" type="text" inputmode="decimal" placeholder="0,0"><span>cm</span></div>
+            </div>
+            <div>
+              <label for="chest">Brust</label>
+              <div class="fld"><input id="chest" type="text" inputmode="decimal" placeholder="0,0"><span>cm</span></div>
+            </div>
+            <div>
+              <label for="biceps">Bizeps</label>
+              <div class="fld"><input id="biceps" type="text" inputmode="decimal" placeholder="0,0"><span>cm</span></div>
+            </div>
+          </div>
+
+          <button type="submit" class="save" id="save" disabled>Lade …</button>
+          <p class="msg" id="msg" role="status"></p>
+        </form>
+      </div>
+
+      <!-- ===== Reiter 2: Trainingstagebuch ===== -->
+      <div class="page" id="p-training" hidden>
+        <section aria-labelledby="h-day">
+          <h2 id="h-day">Trainingstag</h2>
+          <form id="pf" class="entry" autocomplete="off" novalidate>
+            <p class="today" id="today"></p>
+            <label for="exGroup">Muskelgruppe</label>
+            <select id="exGroup" class="sel">
+              <option value="">Auswählen …</option>
+              <option value="Brust">Brust</option>
+              <option value="Rücken">Rücken</option>
+              <option value="Bizeps">Bizeps</option>
+              <option value="Trizeps">Trizeps</option>
+              <option value="Schulter">Schulter</option>
+              <option value="Beine">Beine</option>
+            </select>
+            <div id="paMore" hidden>
+              <div class="pa-row">
+                <div>
+                  <label for="exName">Übung</label>
+                  <div class="fld txt"><input id="exName" type="text" maxlength="60" list="exList" placeholder="z. B. Bankdrücken" enterkeyhint="next"></div>
+                  <datalist id="exList"></datalist>
+                </div>
+                <div>
+                  <label for="exKg">Gewicht</label>
+                  <div class="fld"><input id="exKg" type="text" inputmode="decimal" placeholder="0,0"><span>kg</span></div>
+                </div>
+              </div>
+              <button type="submit" class="save alt" id="addEx">Zum Training hinzufügen</button>
+            </div>
+            <p class="msg" id="pmsg" role="status"></p>
+          </form>
+
+          <h3>Heute eingetragen</h3>
+          <p class="hint" id="draftEmpty">Noch keine Übung für heute. Wähle oben eine Muskelgruppe.</p>
+          <ul class="list" id="draft" hidden></ul>
+          <button type="button" class="save" id="saveTr" disabled>Training speichern</button>
+          <p class="msg" id="smsg" role="status"></p>
+        </section>
+
+        <section aria-labelledby="h-prog">
+          <h2 id="h-prog">Trainingsfortschritt</h2>
+          <h3 style="margin-top:0">Wann du trainiert hast</h3>
+          <table class="cal" id="cal">
+            <thead><tr><th scope="col"><span class="sr">Woche ab</span></th><th scope="col">Mo</th><th scope="col">Di</th><th scope="col">Mi</th><th scope="col">Do</th><th scope="col">Fr</th><th scope="col">Sa</th><th scope="col">So</th></tr></thead>
+            <tbody id="calBody"></tbody>
+          </table>
+          <p class="note">Gefüllte Kreise sind Trainingstage, der Rahmen markiert heute.</p>
+
+          <h3>Letzte Trainings</h3>
+          <p class="hint" id="sessEmpty">Noch kein gespeichertes Training.</p>
+          <ul class="list" id="sess" hidden></ul>
+
+          <h3>Gewichte je Übung</h3>
+          <p class="hint" id="progEmpty">Sobald du ein Training gespeichert hast, siehst du hier deine Steigerung.</p>
+          <div id="prog"></div>
+        </section>
+      </div>
+
+      <!-- ===== Reiter 3: Statistiken ===== -->
+      <div class="page" id="p-statistiken" hidden>
+        <section aria-labelledby="h-tr">
+          <h2 id="h-tr">Training</h2>
+          <dl class="stats">
+            <div><dt>Trainingstage</dt><dd id="t-all">–</dd></div>
+            <div><dt>Letzte 4 Wochen</dt><dd id="t-4w">–</dd></div>
+            <div><dt>Ø pro Woche</dt><dd id="t-avg">–</dd></div>
+          </dl>
+          <div class="chart">
+            <svg id="bars" viewBox="0 0 320 120" role="img" aria-label="Trainingstage pro Woche, letzte 8 Wochen"></svg>
+          </div>
+          <p class="note">Trainingstage pro Woche, letzte 8 Wochen.</p>
+        </section>
+
+        <section aria-labelledby="h-ex">
+          <h2 id="h-ex">Trainingsgewichte</h2>
+          <p class="hint" id="exNone">Noch keine Daten. Speichere im Trainingstagebuch dein erstes Training.</p>
+          <div id="exBox" hidden>
+            <label class="sr" for="exSel">Übung wählen</label>
+            <select id="exSel" class="sel" style="margin-bottom:16px"></select>
+            <dl class="stats">
+              <div><dt>Start</dt><dd id="e-first">–</dd></div>
+              <div><dt>Aktuell</dt><dd id="e-last">–</dd></div>
+              <div><dt>Steigerung</dt><dd id="e-diff">–</dd></div>
+            </dl>
+            <div class="chart">
+              <svg id="exChart" viewBox="0 0 320 140" role="img" aria-label="Verlauf des Trainingsgewichts" hidden></svg>
+              <p class="hint" id="exChartEmpty">Ab dem zweiten Training mit dieser Übung erscheint hier die Linie.</p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="h-body">
+          <h2 id="h-body">Körperwerte</h2>
+          <div class="tablewrap">
+            <table class="wk">
+              <thead>
+                <tr><th scope="col"></th><th scope="col">Start</th><th scope="col">Aktuell</th><th scope="col">Änderung</th></tr>
+              </thead>
+              <tbody id="bodyBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="h-week">
+          <h2 id="h-week">Diese Woche im Vergleich</h2>
+          <div class="tablewrap">
+            <table class="wk">
+              <thead>
+                <tr><th scope="col"></th><th scope="col">Diese Woche</th><th scope="col">Letzte Woche</th><th scope="col">Diff.</th></tr>
+              </thead>
+              <tbody id="wkBody"></tbody>
+            </table>
+          </div>
+          <p class="note">Durchschnitt aller Einträge einer Woche (Montag bis Sonntag).</p>
+        </section>
+
+        <section aria-labelledby="h-trend">
+          <h2 id="h-trend">Verlauf</h2>
+          <div class="tabs" id="tabs" role="group" aria-label="Messwert wählen"></div>
+          <dl class="stats">
+            <div><dt>Aktuell</dt><dd id="s-now">–</dd></div>
+            <div><dt>Zur letzten Messung</dt><dd id="s-prev">–</dd></div>
+            <div><dt>Seit Beginn</dt><dd id="s-all">–</dd></div>
+          </dl>
+          <div class="chart">
+            <svg id="chart" viewBox="0 0 320 140" role="img" aria-label="Linie der letzten Einträge" hidden></svg>
+            <p class="hint" id="chartEmpty">Ab dem zweiten Wert erscheint hier dein Verlauf.</p>
+          </div>
+          <h3 id="histTitle">Wochen-Durchschnitt</h3>
+          <ul class="list weeks" id="hist"></ul>
+          <p class="hint" id="histEmpty" hidden>Noch keine Werte.</p>
+        </section>
+
+        <section aria-labelledby="h-list">
+          <h2 id="h-list">Einträge</h2>
+          <p class="hint" id="listEmpty">Noch kein Eintrag. Gib oben dein Gewicht ein und tippe auf Speichern.</p>
+          <ul class="list" id="list" hidden></ul>
+        </section>
+      </div>
+
+
+      <!-- ===== Reiter 4: Road to 1.000.000 kg ===== -->
+      <div class="page" id="p-road" hidden>
+        <section class="hero" aria-label="Fortschritt">
+          <p class="hello">Road to 1.000.000 kg</p>
+          <p class="big" id="roadTotal">0 kg gehoben</p>
+          <div class="bar" id="roadBar" role="progressbar" aria-label="Fortschritt zu 1.000.000 kg" aria-valuemin="0" aria-valuemax="1000000" aria-valuenow="0"><span id="roadFill"></span></div>
+          <p class="herosub" id="roadSub"></p>
+        </section>
+
+        <section aria-labelledby="h-rnew">
+          <h2 id="h-rnew">Gehobenes Gewicht eintragen</h2>
+          <form id="rf" class="entry" autocomplete="off" novalidate>
+            <div class="girths">
+              <div>
+                <label for="rKg">Gewicht</label>
+                <div class="fld"><input id="rKg" type="text" inputmode="decimal" placeholder="0,0"><span>kg</span></div>
+              </div>
+              <div>
+                <label for="rReps">Wdh.</label>
+                <div class="fld"><input id="rReps" type="text" inputmode="numeric" placeholder="0"></div>
+              </div>
+              <div>
+                <label for="rSets">Sätze</label>
+                <div class="fld"><input id="rSets" type="text" inputmode="numeric" placeholder="1"></div>
+              </div>
+            </div>
+            <div class="wide">
+              <label for="rName">Übung, optional</label>
+              <div class="fld txt"><input id="rName" type="text" maxlength="60" placeholder="z. B. Kniebeuge"></div>
+            </div>
+            <p class="preview" id="rPreview" aria-live="polite"></p>
+            <button type="submit" class="save" id="rAdd" disabled>Lade …</button>
+            <p class="msg" id="rmsg" role="status"></p>
+          </form>
+        </section>
+
+        <section aria-labelledby="h-rov">
+          <h2 id="h-rov">Überblick</h2>
+          <dl class="stats">
+            <div><dt>Heute</dt><dd id="r-today">–</dd></div>
+            <div><dt>Diese Woche</dt><dd id="r-week">–</dd></div>
+            <div><dt>Einträge</dt><dd id="r-n">–</dd></div>
+          </dl>
+          <p class="note" id="roadForecast"></p>
+        </section>
+
+        <section aria-labelledby="h-rlist">
+          <h2 id="h-rlist">Einträge</h2>
+          <p class="hint" id="rEmpty">Noch kein Eintrag. Trage oben ein, wie viel Gewicht du wie oft gehoben hast.</p>
+          <ul class="list" id="rList" hidden></ul>
+        </section>
+      </div>
+
+    </div>
+  </div>
+
+  <p class="foot"><span id="where"></span> <span id="net"></span></p>
+</main>
+
+<div class="upd" id="upd" role="status" hidden><span>Neue Version verfügbar</span><button type="button" id="updBtn">Aktualisieren</button></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var nf = function (n) { return n.toFixed(1).replace('.', ','); };
+  var nfx = function (n) { return String(Math.round(n * 100) / 100).replace('.', ','); };
+  var sgn = function (n) {
+    var r = Math.round(n * 10) / 10;
+    return r === 0 ? '±0,0' : (r > 0 ? '+' : '−') + nf(Math.abs(r));
+  };
+  var sgx = function (n) {
+    var r = Math.round(n * 100) / 100;
+    return r === 0 ? '±0' : (r > 0 ? '+' : '−') + nfx(Math.abs(r));
+  };
+  var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+  var dayKey = function (t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var dfFull = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  var dfDay = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' });
+  var dfShort = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'numeric' });
+  var dfWd = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+  var dfLong = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  function parse(s) { return parseFloat(String(s).trim().replace(',', '.')); }
+
+  function cell(tag, text, cls) {
+    var c = document.createElement(tag);
+    if (cls) c.className = cls;
+    c.textContent = text;
+    return c;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function el(name, attrs, text) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  var M = [
+    { k: 'kg',     id: 'w',      label: 'Gewicht', unit: 'kg', min: 20, max: 400 },
+    { k: 'belly',  id: 'belly',  label: 'Bauch',   unit: 'cm', min: 30, max: 250 },
+    { k: 'chest',  id: 'chest',  label: 'Brust',   unit: 'cm', min: 40, max: 250 },
+    { k: 'biceps', id: 'biceps', label: 'Bizeps',  unit: 'cm', min: 10, max: 80 }
+  ];
+  var GROUPS = ['Brust', 'Rücken', 'Bizeps', 'Trizeps', 'Schulter', 'Beine'];
+  var meta = function (k) { return M.filter(function (m) { return m.k === k; })[0]; };
+  var has = function (e, k) { return typeof e[k] === 'number' && isFinite(e[k]); };
+  var valid = function (x) { return x && typeof x.t === 'number' && M.some(function (m) { return has(x, m.k); }); };
+  var validItem = function (i) { return i && typeof i.name === 'string' && i.name && typeof i.kg === 'number' && isFinite(i.kg); };
+  var validSess = function (s) { return s && typeof s.t === 'number' && Array.isArray(s.items) && s.items.filter(validItem).length > 0; };
+  var validEx = function (x) { return x && typeof x.name === 'string' && typeof x.kg === 'number' && typeof x.t === 'number'; };
+  var keyOf = function (n) { return String(n).trim().toLowerCase(); };
+  var grp = function (g) { return GROUPS.indexOf(g) >= 0 ? g : ''; };
+
+  var LS = 'mein-gewicht-v1';
+  var LS_SESS = 'mein-gewicht-sessions-v1';
+  var LS_DRAFT = 'mein-gewicht-draft-v1';
+  var LS_PLAN = 'mein-gewicht-plan-v1';
+  var LS_LIFT = 'mein-gewicht-lifts-v1';
+
+  var entries = [];      // Körperwerte, neueste zuerst
+  var sessions = [];     // gespeicherte Trainingstage, neueste zuerst
+  var lifts = [];        // Road to 1.000.000 kg, neueste zuerst
+  var legacy = [];       // frühere Übungsliste, nur noch als Vorschlag
+  var draft = [];        // heutiges, noch nicht gespeichertes Training
+  var store = null;      // { kind: 'db', col, sCol, exCol } oder { kind: 'local' }
+  var sel = 'kg', selEx = '';
+  var busy = false, busyTr = false;
+  var armedL = null, armLTimer = null, busyL = false;
+  var armed = null, armTimer = null, armedS = null, armSTimer = null, loadTimer = null;
+
+  var series = function (k) { return entries.filter(function (e) { return has(e, k); }); };
+  var sessDb = function () { return store && store.kind === 'db' && store.sCol; };
+
+  function msg(text, isErr) { var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
+  function pmsg(text, isErr) { var m = $('pmsg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
+  function smsg(text, isErr) { var m = $('smsg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
+  function setNet(text) { $('net').textContent = text || ''; }
+  function trainButtons() { $('saveTr').disabled = !store || busyTr || draft.length === 0; }
+  function ready() {
+    $('save').disabled = false;
+    $('save').textContent = 'Speichern';
+    $('rAdd').disabled = false;
+    $('rAdd').textContent = 'Hinzufügen';
+    $('where').textContent = store && store.kind === 'db'
+      ? 'Deine Einträge sind nur für dich gespeichert.'
+      : 'Deine Einträge bleiben nur in diesem Browser.';
+    trainButtons();
+  }
+
+  /* ---------- Speicher ---------- */
+  function ls(key, fn) {
+    try {
+      var raw = localStorage.getItem(key);
+      var a = raw ? JSON.parse(raw) : [];
+      return Array.isArray(a) ? a.filter(fn) : [];
+    } catch (e) { return []; }
+  }
+  function lsSet(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+  var loadLocal = function () { return ls(LS, valid); };
+  var saveLocal = function () { lsSet(LS, entries); };
+  var loadSessions = function () { return ls(LS_SESS, validSess).sort(function (a, b) { return b.t - a.t; }); };
+  var saveSessions = function () { lsSet(LS_SESS, sessions); };
+  var validLift = function (x) { return x && typeof x.t === 'number' && typeof x.kg === 'number' && typeof x.reps === 'number' && typeof x.sets === 'number'; };
+  var loadLifts = function () { return ls(LS_LIFT, validLift).sort(function (a, b) { return b.t - a.t; }); };
+  var saveLifts = function () { lsSet(LS_LIFT, lifts); };
+  var liftDb = function () { return store && store.kind === 'db' && store.lCol; };
+  var loadLegacy = function () { return ls(LS_PLAN, validEx); };
+  var saveDraft = function () { lsSet(LS_DRAFT, draft); };
+
+  function useLocal(note) {
+    store = { kind: 'local' };
+    entries = loadLocal().sort(function (a, b) { return b.t - a.t; });
+    sessions = loadSessions();
+    legacy = loadLegacy();
+    lifts = loadLifts();
+    ready(); setNet(note); render();
+  }
+
+  async function init() {
+    var db = null, uid = null;
+    try {
+      if (window.claude && window.claude.use) {
+        var r = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+        db = r[0];
+        uid = r[1] ? await r[1].id() : null;
+      }
+    } catch (e) {}
+    if (db && uid) {
+      try {
+        var prof = db.doc('data/users/' + uid + '/profile');
+        var col = prof.collection('weights');
+        store = { kind: 'db', col: col, sCol: prof.collection('sessions'), exCol: prof.collection('exercises'), lCol: prof.collection('lifts') };
+        loadTimer = setTimeout(function () {
+          setNet('Der Speicher antwortet noch nicht. Einträge erscheinen, sobald er erreichbar ist.');
+        }, 10000);
+        store.sCol.orderBy('t', 'desc').limit(300).onSnapshot(function (snap) {
+          if (store.kind !== 'db') return;
+          sessions = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(validSess);
+          render();
+        }, function () {
+          if (store.kind !== 'db') return;
+          store.sCol = null;
+          sessions = loadSessions();
+          setNet('Das Trainingstagebuch bleibt nur in diesem Browser.');
+          trainButtons(); render();
+        });
+        store.exCol.orderBy('t', 'asc').limit(200).onSnapshot(function (snap) {
+          if (store.kind !== 'db') return;
+          legacy = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(validEx);
+          fillSuggestions();
+        }, function () {});
+        store.lCol.orderBy('t', 'desc').onSnapshot(function (snap) {
+          if (store.kind !== 'db') return;
+          lifts = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(validLift);
+          renderRoad();
+        }, function () {
+          if (store.kind !== 'db') return;
+          store.lCol = null;
+          lifts = loadLifts();
+          setNet('Road to 1.000.000 kg bleibt nur in diesem Browser.');
+          renderRoad();
+        });
+        col.orderBy('t', 'desc').limit(500).onSnapshot(function (snap) {
+          if (store.kind !== 'db') return;
+          entries = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }).filter(valid);
+          if (!snap.metadata.fromCache) { clearTimeout(loadTimer); setNet(''); }
+          ready(); render();
+        }, function () {
+          clearTimeout(loadTimer);
+          useLocal('Speicher nicht erreichbar. Neue Einträge bleiben nur in diesem Browser.');
+        });
+        return;
+      } catch (e) {}
+    }
+    useLocal();
+  }
+
+  /* ---------- Reiter ---------- */
+  var TABS = ['daten', 'training', 'statistiken', 'road'];
+  function showTab() {
+    var h = (location.hash || '').replace('#', '');
+    var cur = TABS.indexOf(h) >= 0 ? h : 'daten';
+    TABS.forEach(function (t) {
+      $('p-' + t).hidden = t !== cur;
+      var a = $('n-' + t);
+      if (t === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (cur === 'statistiken') renderStats();
+    if (cur === 'training') renderToday();
+  }
+
+  /* ---------- Wochen ---------- */
+  function weekStart(t) {
+    var d = new Date(t);
+    var day = (d.getDay() + 6) % 7;            // Montag = 0
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - day).getTime();
+  }
+  function prevWeek(ws) { var d = new Date(ws); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7).getTime(); }
+  function weekly(k) {
+    var map = {};
+    entries.forEach(function (e) {
+      if (!has(e, k)) return;
+      var w = weekStart(e.t);
+      var o = map[w] || (map[w] = { sum: 0, n: 0 });
+      o.sum += e[k]; o.n++;
+    });
+    return map;
+  }
+  var avg = function (o) { return o ? o.sum / o.n : null; };
+
+  /* ---------- Diagramm ---------- */
+  function drawLine(svg, pts, fmt) {
+    clear(svg);
+    var n = pts.length;
+    svg.hidden = n < 2;
+    if (n < 2) return false;
+    var W = 320, H = 140, pl = 38, pr = 10, pt = 12, pb = 24;
+    var vals = pts.map(function (p) { return p.v; });
+    var dmin = Math.min.apply(null, vals), dmax = Math.max.apply(null, vals);
+    var lo = dmin, hi = dmax;
+    if (hi - lo < 0.6) { var mid = (hi + lo) / 2; lo = mid - 0.3; hi = mid + 0.3; }
+    var pad2 = (hi - lo) * 0.15; lo -= pad2; hi += pad2;
+    var X = function (i) { return pl + (W - pl - pr) * (i / (n - 1)); };
+    var Y = function (v) { return pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo)); };
+    (dmin === dmax ? [dmin] : [dmin, dmax]).forEach(function (v) {
+      svg.appendChild(el('line', { class: 'gl', x1: pl, x2: W - pr, y1: Y(v), y2: Y(v) }));
+      svg.appendChild(el('text', { class: 'tx', x: pl - 6, y: Y(v) + 4, 'text-anchor': 'end' }, fmt(v)));
+    });
+    var yb = H - pb;
+    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(p.v).toFixed(1); }).join(' ');
+    svg.appendChild(el('path', { class: 'ar', d: line + ' L' + X(n - 1).toFixed(1) + ',' + yb + ' L' + X(0).toFixed(1) + ',' + yb + ' Z' }));
+    svg.appendChild(el('path', { class: 'ln', d: line }));
+    svg.appendChild(el('circle', { class: 'dot', cx: X(n - 1), cy: Y(pts[n - 1].v), r: 4.5 }));
+    svg.appendChild(el('text', { class: 'tx', x: pl, y: H - 6, 'text-anchor': 'start' }, dfDay.format(pts[0].t)));
+    svg.appendChild(el('text', { class: 'tx', x: W - pr, y: H - 6, 'text-anchor': 'end' }, dfDay.format(pts[n - 1].t)));
+    return true;
+  }
+
+  /* ---------- Meine Daten ---------- */
+  function renderWeekTable() {
+    var body = $('wkBody');
+    clear(body);
+    var thisWs = weekStart(Date.now()), lastWs = prevWeek(thisWs);
+    M.forEach(function (m) {
+      var w = weekly(m.k);
+      var a = avg(w[thisWs]), b = avg(w[lastWs]);
+      var tr = document.createElement('tr');
+      var th = cell('th', m.label); th.scope = 'row';
+      th.appendChild(cell('span', m.unit, 'u'));
+      tr.appendChild(th);
+      tr.appendChild(cell('td', a != null ? nf(a) : '–'));
+      tr.appendChild(cell('td', b != null ? nf(b) : '–'));
+      tr.appendChild(cell('td', a != null && b != null ? sgn(a - b) : '–', 'diff'));
+      body.appendChild(tr);
+    });
+  }
+
+  function renderHist() {
+    var m = meta(sel), w = weekly(sel);
+    $('histTitle').textContent = 'Wochen-Durchschnitt · ' + m.label;
+    var ul = $('hist');
+    clear(ul);
+    var anyData = Object.keys(w).length > 0;
+    ul.hidden = !anyData;
+    $('histEmpty').hidden = anyData;
+    if (!anyData) return;
+    var ws = weekStart(Date.now());
+    for (var i = 0; i < 6; i++) {
+      var a = avg(w[ws]), b = avg(w[prevWeek(ws)]);
+      var li = document.createElement('li');
+      if (i === 0) li.className = 'cur';
+      li.appendChild(cell('span', i === 0 ? 'Diese Woche' : 'ab ' + dfDay.format(ws), 'wl'));
+      li.appendChild(cell('span', a != null ? nf(a) + ' ' + m.unit : '–', 'r'));
+      li.appendChild(cell('span', a != null && b != null ? sgn(a - b) : '', 'r'));
+      ul.appendChild(li);
+      ws = prevWeek(ws);
+    }
+  }
+
+  function buildTabs() {
+    var box = $('tabs');
+    M.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tab'; b.textContent = m.label; b.dataset.k = m.k;
+      b.addEventListener('click', function () { sel = m.k; renderDaten(); });
+      box.appendChild(b);
+    });
+  }
+  function syncTabs() {
+    var bs = $('tabs').children;
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].dataset.k === sel ? 'true' : 'false');
+  }
+
+  function renderStatsBlock() {
+    var m = meta(sel), s = series(sel);
+    var last = s[0], prev = s[1], first = s[s.length - 1];
+    $('s-now').textContent = last ? nf(last[sel]) + ' ' + m.unit : '–';
+    $('s-prev').textContent = last && prev ? sgn(last[sel] - prev[sel]) + ' ' + m.unit : '–';
+    $('s-all').textContent = last && s.length > 1 ? sgn(last[sel] - first[sel]) + ' ' + m.unit : '–';
+  }
+
+  function drawChart() {
+    var m = meta(sel);
+    var pts = series(sel).slice(0, 30).reverse().map(function (e) { return { t: e.t, v: e[sel] }; });
+    var ok = drawLine($('chart'), pts, nf);
+    $('chartEmpty').hidden = ok;
+    $('chartEmpty').textContent = 'Ab dem zweiten Wert für ' + m.label + ' erscheint hier dein Verlauf.';
+    $('chart').setAttribute('aria-label', 'Linie der letzten Einträge für ' + m.label);
+  }
+
+  function summary(e) {
+    return M.filter(function (m) { return has(e, m.k); }).map(function (m) {
+      return m.k === 'kg' ? nf(e.kg) + ' kg' : m.label + ' ' + nf(e[m.k]) + ' cm';
+    }).join(' · ');
+  }
+
+  function renderList() {
+    var ul = $('list');
+    clear(ul);
+    ul.hidden = !entries.length;
+    $('listEmpty').hidden = entries.length > 0;
+    entries.slice(0, 60).forEach(function (e) {
+      var li = document.createElement('li');
+      var what = document.createElement('div'); what.className = 'what';
+      what.appendChild(cell('div', summary(e), 'vals'));
+      what.appendChild(cell('div', dfFull.format(e.t), 'when'));
+      var del = document.createElement('button'); del.type = 'button';
+      var isArmed = armed === e.id;
+      del.className = 'del' + (isArmed ? ' armed' : '');
+      del.textContent = isArmed ? 'Wirklich löschen?' : 'Löschen';
+      del.addEventListener('click', function () {
+        if (armed === e.id) { doDelete(e.id); return; }
+        armed = e.id;
+        clearTimeout(armTimer);
+        armTimer = setTimeout(function () { armed = null; renderList(); }, 3000);
+        renderList();
+      });
+      li.appendChild(what); li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+
+  function renderHero() {
+    var now = new Date(), h = now.getHours();
+    $('hello').textContent = h >= 5 && h < 10 ? 'Guten Morgen' : h >= 10 && h < 17 ? 'Guten Tag' : h >= 17 && h < 22 ? 'Guten Abend' : 'Hallo';
+    $('heroDate').textContent = dfLong.format(now.getTime());
+    var last = series('kg')[0];
+    $('heroSub').textContent = last
+      ? 'Zuletzt gewogen: ' + nf(last.kg) + ' kg am ' + dfDay.format(last.t)
+      : 'Trage unten dein Gewicht ein, um zu starten.';
+  }
+
+  function renderDaten() {
+    renderHero();
+    M.forEach(function (m) {
+      var s = series(m.k);
+      $(m.id).placeholder = s[0] ? nf(s[0][m.k]) : '0,0';
+    });
+    syncTabs();
+    renderWeekTable();
+    renderStatsBlock();
+    drawChart();
+    renderHist();
+    renderList();
+  }
+
+  async function doDelete(id) {
+    clearTimeout(armTimer); armed = null;
+    try {
+      if (store.kind === 'db') { await store.col.doc(id).delete(); }
+      else { entries = entries.filter(function (e) { return e.id !== id; }); saveLocal(); render(); }
+      msg('Eintrag gelöscht.');
+    } catch (e) {
+      msg('Löschen hat nicht geklappt. Versuch es noch einmal.', true);
+      renderList();
+    }
+  }
+
+  function step(d) {
+    var v = parse($('w').value);
+    if (!isFinite(v)) { var s = series('kg'); v = s[0] ? s[0].kg : 70; }
+    v = Math.min(400, Math.max(20, Math.round((v + d) * 10) / 10));
+    $('w').value = nf(v);
+    msg('');
+  }
+  $('minus').addEventListener('click', function () { step(-0.1); });
+  $('plus').addEventListener('click', function () { step(0.1); });
+  $('f').addEventListener('input', function () { msg(''); });
+
+  $('f').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    if (busy || !store) return;
+    var t = Date.now();
+    var rec = { t: t };
+    for (var i = 0; i < M.length; i++) {
+      var m = M[i], raw = $(m.id).value.trim();
+      if (!raw) continue;
+      var v = parse(raw);
+      if (!isFinite(v) || v < m.min || v > m.max) {
+        msg(m.label + ': bitte einen Wert zwischen ' + m.min + ' und ' + m.max + ' ' + m.unit + ' eingeben.', true);
+        return;
+      }
+      rec[m.k] = Math.round(v * 10) / 10;
+    }
+    if (Object.keys(rec).length === 1) { msg('Bitte mindestens einen Wert eingeben.', true); return; }
+    busy = true; $('save').disabled = true;
+    try {
+      if (store.kind === 'db') {
+        await store.col.doc(String(t)).set(rec);
+      } else {
+        entries.unshift(Object.assign({ id: String(t) }, rec));
+        saveLocal(); render();
+      }
+      M.forEach(function (m) { $(m.id).value = ''; });
+      msg('Gespeichert: ' + summary(rec));
+    } catch (e) {
+      msg('Speichern hat nicht geklappt. Versuch es noch einmal.', true);
+    } finally {
+      busy = false; $('save').disabled = false;
+    }
+  });
+
+  /* ---------- Trainingstagebuch ---------- */
+  function exAgg() {
+    var map = {};
+    sessions.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (s) {
+      s.items.filter(validItem).forEach(function (it) {
+        var k = keyOf(it.name);
+        var o = map[k] || (map[k] = { key: k, name: it.name, group: grp(it.group), pts: [] });
+        o.name = it.name;
+        if (grp(it.group)) o.group = grp(it.group);
+        var lastPt = o.pts[o.pts.length - 1];
+        if (lastPt && lastPt.t === s.t) lastPt.kg = Math.max(lastPt.kg, it.kg);
+        else o.pts.push({ t: s.t, kg: it.kg });
+      });
+    });
+    return map;
+  }
+
+  function suggestions(group) {
+    var out = {}, agg = exAgg();
+    legacy.forEach(function (x) {
+      out[keyOf(x.name)] = { name: x.name, group: grp(x.group), kg: x.kg, t: x.t };
+    });
+    Object.keys(agg).forEach(function (k) {
+      var o = agg[k], p = o.pts[o.pts.length - 1];
+      out[k] = { name: o.name, group: o.group, kg: p.kg, t: p.t };
+    });
+    return Object.keys(out).map(function (k) { return out[k]; })
+      .filter(function (x) { return !group || x.group === group; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
+  }
+
+  function fillSuggestions() {
+    var dl = $('exList');
+    clear(dl);
+    suggestions($('exGroup').value).forEach(function (x) {
+      var o = document.createElement('option'); o.value = x.name; dl.appendChild(o);
+    });
+  }
+
+  function renderToday() {
+    $('today').textContent = dfLong.format(Date.now());
+  }
+
+  function renderDraft() {
+    var ul = $('draft');
+    clear(ul);
+    ul.hidden = !draft.length;
+    $('draftEmpty').hidden = draft.length > 0;
+    draft.forEach(function (it) {
+      var li = document.createElement('li');
+      var what = document.createElement('div'); what.className = 'what';
+      what.appendChild(cell('div', it.name, 'vals'));
+      what.appendChild(cell('div', it.group, 'when'));
+      li.appendChild(what);
+      li.appendChild(cell('span', nfx(it.kg) + ' kg', 'val'));
+      var b = cell('button', 'Entfernen', 'del'); b.type = 'button';
+      b.addEventListener('click', function () {
+        draft = draft.filter(function (d) { return d.id !== it.id; });
+        saveDraft(); smsg(''); renderDraft(); trainButtons();
+      });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    trainButtons();
+  }
+
+  function trainDays() {
+    var days = {};
+    sessions.forEach(function (s) { days[s.day || dayKey(s.t)] = true; });
+    return days;
+  }
+
+  function renderCal() {
+    var body = $('calBody');
+    clear(body);
+    var days = trainDays();
+    var todayKey = dayKey(Date.now());
+    var ws = weekStart(Date.now());
+    var weeks = [];
+    for (var i = 0; i < 5; i++) { weeks.unshift(ws); ws = prevWeek(ws); }
+    weeks.forEach(function (w) {
+      var tr = document.createElement('tr');
+      var th = cell('th', 'ab ' + dfShort.format(w), 'wk'); th.scope = 'row';
+      tr.appendChild(th);
+      var base = new Date(w);
+      for (var d = 0; d < 7; d++) {
+        var dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + d);
+        var k = dayKey(dt.getTime());
+        var td = document.createElement('td');
+        var dot = cell('span', String(dt.getDate()), 'dot2');
+        var on = !!days[k];
+        if (on) dot.className += ' on';
+        if (k === todayKey) dot.className += ' today';
+        if (k > todayKey) dot.className += ' fut';
+        dot.setAttribute('aria-label', dfWd.format(dt.getTime()) + (on ? ', Training' : ', kein Training'));
+        td.appendChild(dot);
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    });
+  }
+
+  function sessSummary(s) {
+    return s.items.filter(validItem).map(function (it) { return it.name + ' ' + nfx(it.kg) + ' kg'; }).join(' · ');
+  }
+  function sessGroups(s) {
+    var seen = {}, out = [];
+    s.items.forEach(function (it) { var g = grp(it.group); if (g && !seen[g]) { seen[g] = 1; out.push(g); } });
+    return GROUPS.filter(function (g) { return seen[g]; }).join(', ');
+  }
+
+  function renderSess() {
+    var ul = $('sess');
+    clear(ul);
+    ul.hidden = !sessions.length;
+    $('sessEmpty').hidden = sessions.length > 0;
+    sessions.slice(0, 10).forEach(function (s) {
+      var li = document.createElement('li');
+      var what = document.createElement('div'); what.className = 'what';
+      var g = sessGroups(s);
+      what.appendChild(cell('div', dfWd.format(s.t) + (g ? ' · ' + g : ''), 'vals'));
+      what.appendChild(cell('div', sessSummary(s), 'when'));
+      var del = document.createElement('button'); del.type = 'button';
+      var isArmed = armedS === s.id;
+      del.className = 'del' + (isArmed ? ' armed' : '');
+      del.textContent = isArmed ? 'Wirklich löschen?' : 'Löschen';
+      del.addEventListener('click', function () {
+        if (armedS === s.id) { deleteSession(s); return; }
+        armedS = s.id;
+        clearTimeout(armSTimer);
+        armSTimer = setTimeout(function () { armedS = null; renderSess(); }, 3000);
+        renderSess();
+      });
+      li.appendChild(what); li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+
+  async function deleteSession(s) {
+    clearTimeout(armSTimer); armedS = null;
+    try {
+      if (sessDb()) { await store.sCol.doc(s.id).delete(); }
+      else { sessions = sessions.filter(function (x) { return x.id !== s.id; }); saveSessions(); render(); }
+      smsg('Training gelöscht.');
+    } catch (e) {
+      smsg('Löschen hat nicht geklappt. Versuch es noch einmal.', true);
+      renderSess();
+    }
+  }
+
+  function renderProg() {
+    var box = $('prog');
+    clear(box);
+    var agg = exAgg();
+    var keys = Object.keys(agg);
+    $('progEmpty').hidden = keys.length > 0;
+    GROUPS.concat(['']).forEach(function (g) {
+      var list = keys.map(function (k) { return agg[k]; }).filter(function (o) { return o.group === g; })
+        .sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
+      if (!list.length) return;
+      box.appendChild(cell('h3', g || 'Ohne Gruppe'));
+      var ul = document.createElement('ul'); ul.className = 'list';
+      list.forEach(function (o) {
+        var first = o.pts[0], last = o.pts[o.pts.length - 1];
+        var li = document.createElement('li');
+        var what = document.createElement('div'); what.className = 'what';
+        what.appendChild(cell('div', o.name, 'vals'));
+        what.appendChild(cell('div', o.pts.length + (o.pts.length === 1 ? ' Training' : ' Trainings') + ' · Start ' + nfx(first.kg) + ' kg', 'when'));
+        li.appendChild(what);
+        li.appendChild(cell('span', nfx(last.kg) + ' kg', 'val'));
+        li.appendChild(cell('span', o.pts.length > 1 ? sgx(last.kg - first.kg) : '', 'diff'));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    });
+  }
+
+  function renderTraining() {
+    renderToday();
+    renderDraft();
+    renderCal();
+    renderSess();
+    renderProg();
+    fillSuggestions();
+  }
+
+  $('pf').addEventListener('input', function () { pmsg(''); });
+  $('exGroup').addEventListener('change', function () {
+    var g = $('exGroup').value;
+    $('paMore').hidden = !g;
+    pmsg('');
+    fillSuggestions();
+    if (g) $('exName').focus();
+  });
+  $('exName').addEventListener('change', function () {
+    var k = keyOf($('exName').value);
+    if (!k || $('exKg').value.trim()) return;
+    var hit = suggestions('').filter(function (x) { return keyOf(x.name) === k; })[0];
+    if (hit) $('exKg').value = nfx(hit.kg);
+  });
+  $('pf').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var g = $('exGroup').value;
+    if (!g) { pmsg('Bitte zuerst eine Muskelgruppe wählen.', true); return; }
+    var name = $('exName').value.trim();
+    if (!name) { pmsg('Bitte einen Namen für die Übung eingeben.', true); return; }
+    var kg = parse($('exKg').value);
+    if (!isFinite(kg) || kg < 0 || kg > 500) { pmsg('Gewicht: bitte einen Wert zwischen 0 und 500 kg eingeben.', true); return; }
+    kg = Math.round(kg * 100) / 100;
+    draft.push({ id: String(Date.now()) + '-' + draft.length, group: g, name: name.slice(0, 60), kg: kg });
+    saveDraft();
+    $('exName').value = ''; $('exKg').value = '';
+    pmsg('Hinzugefügt: ' + name.slice(0, 60) + ' · ' + nfx(kg) + ' kg');
+    smsg('');
+    renderDraft();
+    $('exName').focus();
+  });
+
+  $('saveTr').addEventListener('click', async function () {
+    if (busyTr || !store || !draft.length) return;
+    var t = Date.now();
+    var rec = {
+      t: t, day: dayKey(t),
+      items: draft.map(function (i) { return { group: i.group, name: i.name, kg: i.kg }; })
+    };
+    busyTr = true; trainButtons();
+    try {
+      if (sessDb()) {
+        await store.sCol.doc(String(t)).set(rec);
+      } else {
+        sessions.unshift(Object.assign({ id: String(t) }, rec));
+        saveSessions();
+      }
+      var n = rec.items.length;
+      draft = []; saveDraft();
+      pmsg('');
+      smsg('Training gespeichert: ' + n + (n === 1 ? ' Übung' : ' Übungen') + ' am ' + dfWd.format(t) + '.');
+      render();
+    } catch (e) {
+      smsg('Speichern hat nicht geklappt. Versuch es noch einmal.', true);
+    } finally {
+      busyTr = false; trainButtons();
+    }
+  });
+
+  /* ---------- Statistiken ---------- */
+  function drawBars() {
+    var svg = $('bars');
+    clear(svg);
+    var days = trainDays();
+    var counts = {};
+    Object.keys(days).forEach(function (k) {
+      var p = k.split('-');
+      var w = weekStart(new Date(+p[0], +p[1] - 1, +p[2]).getTime());
+      counts[w] = (counts[w] || 0) + 1;
+    });
+    var ws = weekStart(Date.now()), weeks = [];
+    for (var i = 0; i < 8; i++) { weeks.unshift(ws); ws = prevWeek(ws); }
+    var W = 320, H = 120, pl = 8, pr = 8, pt = 18, pb = 22;
+    var bw = (W - pl - pr) / 8;
+    var max = Math.max.apply(null, [1].concat(weeks.map(function (w) { return counts[w] || 0; })));
+    svg.appendChild(el('line', { class: 'gl', x1: pl, x2: W - pr, y1: H - pb, y2: H - pb }));
+    weeks.forEach(function (w, i) {
+      var c = counts[w] || 0;
+      var x = pl + i * bw;
+      if (c > 0) {
+        var h = (H - pt - pb) * c / max;
+        svg.appendChild(el('rect', { class: 'bar', x: x + bw * 0.2, y: H - pb - h, width: bw * 0.6, height: h, rx: 3 }));
+        svg.appendChild(el('text', { class: 'tv', x: x + bw / 2, y: H - pb - h - 4, 'text-anchor': 'middle' }, String(c)));
+      }
+      svg.appendChild(el('text', { class: 'tx', x: x + bw / 2, y: H - 6, 'text-anchor': 'middle' }, dfShort.format(w)));
+    });
+  }
+
+  function renderStats() {
+    var days = Object.keys(trainDays());
+    var total = days.length;
+    var ws = weekStart(Date.now());
+    var from = ws;
+    for (var i = 0; i < 3; i++) from = prevWeek(from);
+    var last4 = days.filter(function (k) {
+      var p = k.split('-');
+      return new Date(+p[0], +p[1] - 1, +p[2]).getTime() >= from;
+    }).length;
+    $('t-all').textContent = total ? String(total) : '–';
+    $('t-4w').textContent = total ? String(last4) : '–';
+    $('t-avg').textContent = total ? nf(last4 / 4) : '–';
+    drawBars();
+
+    var agg = exAgg();
+    var keys = Object.keys(agg).sort(function (a, b) {
+      var ga = GROUPS.indexOf(agg[a].group), gb = GROUPS.indexOf(agg[b].group);
+      if (ga < 0) ga = 99; if (gb < 0) gb = 99;
+      return ga - gb || agg[a].name.localeCompare(agg[b].name, 'de');
+    });
+    $('exNone').hidden = keys.length > 0;
+    $('exBox').hidden = keys.length === 0;
+    if (keys.length) {
+      var sig = keys.join('|');
+      var s = $('exSel');
+      if (s.dataset.sig !== sig) {
+        clear(s);
+        keys.forEach(function (k) {
+          var o = document.createElement('option'); o.value = k;
+          o.textContent = agg[k].name + (agg[k].group ? ' (' + agg[k].group + ')' : '');
+          s.appendChild(o);
+        });
+        s.dataset.sig = sig;
+      }
+      if (keys.indexOf(selEx) < 0) selEx = keys[0];
+      s.value = selEx;
+      var o = agg[selEx], f = o.pts[0], l = o.pts[o.pts.length - 1];
+      $('e-first').textContent = nfx(f.kg) + ' kg';
+      $('e-last').textContent = nfx(l.kg) + ' kg';
+      $('e-diff').textContent = o.pts.length > 1 ? sgx(l.kg - f.kg) + ' kg' : '–';
+      var ok = drawLine($('exChart'), o.pts.slice(-30).map(function (p) { return { t: p.t, v: p.kg }; }), nfx);
+      $('exChartEmpty').hidden = ok;
+      $('exChart').setAttribute('aria-label', 'Verlauf des Trainingsgewichts: ' + o.name);
+    }
+
+    var body = $('bodyBody');
+    clear(body);
+    M.forEach(function (m) {
+      var sr = series(m.k), now = sr[0], start = sr[sr.length - 1];
+      var tr = document.createElement('tr');
+      var th = cell('th', m.label); th.scope = 'row';
+      th.appendChild(cell('span', m.unit, 'u'));
+      tr.appendChild(th);
+      tr.appendChild(cell('td', start ? nf(start[m.k]) : '–'));
+      tr.appendChild(cell('td', now ? nf(now[m.k]) : '–'));
+      tr.appendChild(cell('td', now && sr.length > 1 ? sgn(now[m.k] - start[m.k]) : '–', 'diff'));
+      body.appendChild(tr);
+    });
+  }
+  $('exSel').addEventListener('change', function () { selEx = $('exSel').value; renderStats(); });
+
+  /* ---------- Road to 1.000.000 kg ---------- */
+  var GOAL = 1000000;
+  var DAY = 86400000;
+  var nfInt = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+  var dfMonth = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
+  var vol = function (x) { return x.kg * x.reps * x.sets; };
+  var fv = function (n) { return nfInt.format(Math.round(n * 10) / 10) + ' kg'; };
+
+  function rmsg(text, isErr) { var m = $('rmsg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
+
+  function readLift() {
+    var kg = parse($('rKg').value);
+    var reps = Number($('rReps').value.trim());
+    var rs = $('rSets').value.trim();
+    var sets = rs ? Number(rs) : 1;
+    if (!isFinite(kg) || kg <= 0 || kg > 1000) return { err: 'Gewicht: bitte einen Wert zwischen 0 und 1.000 kg eingeben.' };
+    if (!Number.isInteger(reps) || reps < 1 || reps > 1000) return { err: 'Wiederholungen: bitte eine ganze Zahl von 1 bis 1.000 eingeben.' };
+    if (!Number.isInteger(sets) || sets < 1 || sets > 100) return { err: 'Sätze: bitte eine ganze Zahl von 1 bis 100 eingeben.' };
+    return { kg: Math.round(kg * 100) / 100, reps: reps, sets: sets };
+  }
+
+  function renderPreview() {
+    var kg = parse($('rKg').value), reps = Number($('rReps').value.trim());
+    var rs = $('rSets').value.trim(), sets = rs ? Number(rs) : 1;
+    var ok = isFinite(kg) && kg > 0 && Number.isInteger(reps) && reps > 0 && Number.isInteger(sets) && sets > 0;
+    $('rPreview').textContent = ok ? sets + ' × ' + reps + ' × ' + nfx(kg) + ' kg = ' + fv(kg * reps * sets) : '';
+  }
+
+  function renderRoad() {
+    var now = Date.now(), today = dayKey(now), ws = weekStart(now);
+    var total = 0, tToday = 0, tWeek = 0, v28 = 0, first = now, cut = now - 28 * DAY;
+    lifts.forEach(function (x) {
+      var v = vol(x);
+      total += v;
+      if (dayKey(x.t) === today) tToday += v;
+      if (x.t >= ws) tWeek += v;
+      if (x.t >= cut) v28 += v;
+      if (x.t < first) first = x.t;
+    });
+    var pct = Math.min(100, total / GOAL * 100);
+    $('roadTotal').textContent = fv(total) + ' gehoben';
+    $('roadFill').style.width = pct.toFixed(2) + '%';
+    $('roadBar').setAttribute('aria-valuenow', String(Math.round(Math.min(total, GOAL))));
+    $('roadSub').textContent = total >= GOAL
+      ? 'Ziel erreicht!'
+      : nf(pct) + ' % geschafft · noch ' + fv(GOAL - total);
+    $('r-today').textContent = lifts.length ? fv(tToday) : '–';
+    $('r-week').textContent = lifts.length ? fv(tWeek) : '–';
+    $('r-n').textContent = lifts.length ? String(lifts.length) : '–';
+
+    var f = '';
+    if (total >= GOAL) f = '';
+    else if (lifts.length >= 3 && now - first >= 7 * DAY) {
+      var days = Math.min(28, Math.ceil((now - first) / DAY) + 1);
+      var pace = v28 / days;
+      if (pace > 0) {
+        var eta = new Date(now + (GOAL - total) / pace * DAY);
+        f = eta.getFullYear() > new Date(now).getFullYear() + 50
+          ? 'Bei dem Tempo der letzten Wochen dauert es noch sehr lange.'
+          : 'Bei dem Tempo der letzten Wochen (' + fv(pace * 7) + ' pro Woche) erreichst du 1.000.000 kg etwa im ' + dfMonth.format(eta.getTime()) + '.';
+      }
+    } else f = 'Eine Prognose erscheint, sobald du nach etwa einer Woche mehrere Einträge hast.';
+    $('roadForecast').textContent = f;
+
+    var ul = $('rList');
+    clear(ul);
+    ul.hidden = !lifts.length;
+    $('rEmpty').hidden = lifts.length > 0;
+    lifts.slice(0, 40).forEach(function (x) {
+      var li = document.createElement('li');
+      var what = document.createElement('div'); what.className = 'what';
+      what.appendChild(cell('div', x.sets + ' × ' + x.reps + ' × ' + nfx(x.kg) + ' kg', 'vals'));
+      what.appendChild(cell('div', (x.name ? x.name + ' · ' : '') + dfFull.format(x.t), 'when'));
+      li.appendChild(what);
+      li.appendChild(cell('span', fv(vol(x)), 'val'));
+      var del = document.createElement('button'); del.type = 'button';
+      var isArmed = armedL === x.id;
+      del.className = 'del' + (isArmed ? ' armed' : '');
+      del.textContent = isArmed ? 'Wirklich löschen?' : 'Löschen';
+      del.addEventListener('click', function () {
+        if (armedL === x.id) { deleteLift(x); return; }
+        armedL = x.id;
+        clearTimeout(armLTimer);
+        armLTimer = setTimeout(function () { armedL = null; renderRoad(); }, 3000);
+        renderRoad();
+      });
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+
+  async function deleteLift(x) {
+    clearTimeout(armLTimer); armedL = null;
+    try {
+      if (liftDb()) { await store.lCol.doc(x.id).delete(); }
+      else { lifts = lifts.filter(function (y) { return y.id !== x.id; }); saveLifts(); renderRoad(); }
+      rmsg('Eintrag gelöscht.');
+    } catch (e) {
+      rmsg('Löschen hat nicht geklappt. Versuch es noch einmal.', true);
+      renderRoad();
+    }
+  }
+
+  $('rf').addEventListener('input', function () { rmsg(''); renderPreview(); });
+  $('rf').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    if (busyL || !store) return;
+    var r = readLift();
+    if (r.err) { rmsg(r.err, true); return; }
+    var t = Date.now();
+    var rec = { t: t, kg: r.kg, reps: r.reps, sets: r.sets };
+    var name = $('rName').value.trim().slice(0, 60);
+    if (name) rec.name = name;
+    busyL = true; $('rAdd').disabled = true;
+    try {
+      if (liftDb()) {
+        await store.lCol.doc(String(t)).set(rec);
+      } else {
+        lifts.unshift(Object.assign({ id: String(t) }, rec));
+        saveLifts(); renderRoad();
+      }
+      $('rReps').value = '';
+      renderPreview();
+      rmsg('Hinzugefügt: +' + fv(vol(rec)));
+    } catch (e) {
+      rmsg('Speichern hat nicht geklappt. Versuch es noch einmal.', true);
+    } finally {
+      busyL = false; $('rAdd').disabled = false;
+    }
+  });
+
+  /* ---------- Gesamt ---------- */
+  function render() {
+    renderDaten();
+    renderTraining();
+    renderRoad();
+    if (!$('p-statistiken').hidden) renderStats();
+  }
+
+  draft = ls(LS_DRAFT, function (i) { return i && typeof i.name === 'string' && typeof i.kg === 'number' && typeof i.id === 'string'; });
+  buildTabs();
+  window.addEventListener('hashchange', showTab);
+  showTab();
+  render();
+  init();
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      var offer = function (w) {
+        document.getElementById('upd').hidden = false;
+        document.getElementById('updBtn').onclick = function () { w.postMessage('SKIP_WAITING'); };
+      };
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        var w = reg.installing;
+        if (!w) return;
+        w.addEventListener('statechange', function () {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w);
+        });
+      });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) reg.update().catch(function () {}); });
+    }).catch(function () {});
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloaded) return; reloaded = true; location.reload();
+    });
+  });
+}
+</script>
+
+</body>
+</html>
