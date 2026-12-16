@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mein Gewicht</title>
-<meta name="description" content="Gewicht, Umfänge, Trainingsplan, Trainingstagebuch und Road to 1.000.000 kg. Alle Daten bleiben auf deinem Gerät.">
+<meta name="description" content="Gewicht, Umfänge, Trainingstagebuch und Road to 1.000.000 kg. Alle Daten bleiben auf deinem Gerät.">
 <meta name="theme-color" content="#EDF6F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1815" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -91,16 +91,14 @@ button { cursor: pointer; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .shell { display: grid; gap: 22px; min-width: 0; }
-.nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
 .nav a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 4px 3px; border-radius: 9px; color: var(--fg); text-decoration: none; font: 500 0.75rem/1.15 var(--f-body); hyphens: auto; }
-.nav a { grid-column: span 2; }
-.nav a:nth-child(n+4) { grid-column: span 3; }
 .nav a[aria-current="page"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
 @media (min-width: 720px) {
   main { max-width: 760px; }
   .shell { grid-template-columns: 190px minmax(0, 460px); gap: 32px; justify-content: center; align-items: start; }
   .nav { grid-template-columns: 1fr; position: sticky; top: 20px; }
-  .nav a, .nav a:nth-child(n+4) { grid-column: auto; justify-content: flex-start; padding: 4px 12px; font-size: 1rem; }
+  .nav a { justify-content: flex-start; padding: 4px 12px; font-size: 1rem; }
 }
 
 .hero { padding: 22px 20px; border-radius: 20px; background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); border: 1px solid var(--line); }
@@ -207,8 +205,6 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
 .remind span { flex: 1 1 14rem; min-width: 0; }
 .remind button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font: 600 0.9375rem/1 var(--f-body); cursor: pointer; }
 .entry .save.alt + .save.alt { margin-top: 10px; }
-.exmax { margin: 10px 0 0; min-height: 1.3em; font: 600 0.9375rem/1.3 var(--f-body); color: var(--accent); }
-a.lnk { color: var(--accent); font-weight: 600; }
 .entry p.note { margin: 12px 0 0; }
 </style>
 </head>
@@ -221,9 +217,8 @@ a.lnk { color: var(--accent); font-weight: 600; }
   <div class="shell">
     <nav class="nav" aria-label="Bereiche">
       <a href="#daten" id="n-daten">Meine Daten</a>
-      <a href="#plan" id="n-plan">Trainings&shy;plan</a>
-      <a href="#statistiken" id="n-statistiken">Statistiken</a>
       <a href="#training" id="n-training">Trainings&shy;tagebuch</a>
+      <a href="#statistiken" id="n-statistiken">Statistiken</a>
       <a href="#road" id="n-road">Road to 1 Mio. kg</a>
     </nav>
 
@@ -287,40 +282,6 @@ a.lnk { color: var(--accent); font-weight: 600; }
         </section>
       </div>
 
-      <!-- ===== Reiter: Trainingsplan ===== -->
-      <div class="page" id="p-plan" hidden>
-        <section aria-labelledby="h-plan">
-          <h2 id="h-plan">Trainingsplan</h2>
-          <p class="hint" style="margin-bottom:14px">Bereite hier zu Hause deine Übungen vor. Im Trainingstagebuch wählst du sie dann aus der Liste aus.</p>
-          <form id="plf" class="entry" autocomplete="off" novalidate>
-            <label for="plGroup">Muskelgruppe</label>
-            <select id="plGroup" class="sel">
-              <option value="">Auswählen …</option>
-              <option value="Brust">Brust</option>
-              <option value="Rücken">Rücken</option>
-              <option value="Bizeps">Bizeps</option>
-              <option value="Trizeps">Trizeps</option>
-              <option value="Schulter">Schulter</option>
-              <option value="Beine">Beine</option>
-            </select>
-            <div id="plMore" hidden>
-              <div class="wide">
-                <label for="plName">Übung</label>
-                <div class="fld txt"><input id="plName" type="text" maxlength="60" placeholder="z. B. Bankdrücken" enterkeyhint="done"></div>
-              </div>
-              <button type="submit" class="save" id="plAdd">Zum Plan hinzufügen</button>
-            </div>
-            <p class="msg" id="plmsg" role="status"></p>
-          </form>
-        </section>
-
-        <section aria-labelledby="h-planlist">
-          <h2 id="h-planlist">Deine Übungen</h2>
-          <p class="hint" id="planEmpty">Noch keine Übung im Plan. Wähle oben eine Muskelgruppe und gib den Namen deiner ersten Übung ein.</p>
-          <div id="planBox"></div>
-        </section>
-      </div>
-
       <!-- ===== Reiter 2: Trainingstagebuch ===== -->
       <div class="page" id="p-training" hidden>
         <section aria-labelledby="h-day">
@@ -338,21 +299,18 @@ a.lnk { color: var(--accent); font-weight: 600; }
               <option value="Beine">Beine</option>
             </select>
             <div id="paMore" hidden>
-              <p class="hint" id="exNoneBox" style="margin-top:14px" hidden><span id="exNoneTxt"></span> <a class="lnk" href="#plan">Zum Trainingsplan</a></p>
-              <div id="exRow">
-                <div class="pa-row">
-                  <div>
-                    <label for="exName">Übung</label>
-                    <select id="exName" class="sel"></select>
-                  </div>
-                  <div>
-                    <label for="exKg">Gewicht</label>
-                    <div class="fld"><input id="exKg" type="text" inputmode="decimal" placeholder="0,0"><span>kg</span></div>
-                  </div>
+              <div class="pa-row">
+                <div>
+                  <label for="exName">Übung</label>
+                  <div class="fld txt"><input id="exName" type="text" maxlength="60" list="exList" placeholder="z. B. Bankdrücken" enterkeyhint="next"></div>
+                  <datalist id="exList"></datalist>
                 </div>
-                <p class="exmax" id="exMax" aria-live="polite"></p>
-                <button type="submit" class="save alt" id="addEx">Zum Training hinzufügen</button>
+                <div>
+                  <label for="exKg">Gewicht</label>
+                  <div class="fld"><input id="exKg" type="text" inputmode="decimal" placeholder="0,0"><span>kg</span></div>
+                </div>
               </div>
+              <button type="submit" class="save alt" id="addEx">Zum Training hinzufügen</button>
             </div>
             <p class="msg" id="pmsg" role="status"></p>
           </form>
@@ -641,7 +599,6 @@ a.lnk { color: var(--accent); font-weight: 600; }
     sessions = loadSessions();
     legacy = loadLegacy();
     lifts = loadLifts();
-    loadPlan();
     ready(); setNet(note); render();
   }
 
@@ -705,7 +662,7 @@ a.lnk { color: var(--accent); font-weight: 600; }
   }
 
   /* ---------- Reiter ---------- */
-  var TABS = ['daten', 'plan', 'statistiken', 'training', 'road'];
+  var TABS = ['daten', 'training', 'statistiken', 'road'];
   function showTab() {
     var h = (location.hash || '').replace('#', '');
     var cur = TABS.indexOf(h) >= 0 ? h : 'daten';
@@ -980,34 +937,13 @@ a.lnk { color: var(--accent); font-weight: 600; }
       .sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
   }
 
-  function lastMax(name) {
-    var o = exAgg()[keyOf(name)];
-    return o ? o.pts[o.pts.length - 1] : null;
+  function fillSuggestions() {
+    var dl = $('exList');
+    clear(dl);
+    suggestions($('exGroup').value).forEach(function (x) {
+      var o = document.createElement('option'); o.value = x.name; dl.appendChild(o);
+    });
   }
-
-  function showMax() {
-    var n = $('exName').value, box = $('exMax');
-    var p = n ? lastMax(n) : null;
-    box.textContent = !n ? ''
-      : p ? 'Letztes Maximalgewicht: ' + nfx(p.kg) + ' kg (' + dfDay.format(p.t) + ')'
-      : 'Noch kein Gewicht für diese Übung gespeichert.';
-    $('exKg').placeholder = p ? nfx(p.kg) : '0,0';
-  }
-
-  function fillExercises() {
-    var g = $('exGroup').value, s = $('exName'), keep = s.value;
-    var list = plan.filter(function (x) { return x.group === g; })
-      .sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
-    clear(s);
-    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Übung wählen …'; s.appendChild(o0);
-    list.forEach(function (x) { var o = document.createElement('option'); o.value = x.name; o.textContent = x.name; s.appendChild(o); });
-    if (keep && list.some(function (x) { return x.name === keep; })) s.value = keep;
-    $('exRow').hidden = !list.length;
-    $('exNoneBox').hidden = !g || list.length > 0;
-    $('exNoneTxt').textContent = g ? 'Für ' + g + ' gibt es noch keine Übung im Trainingsplan.' : '';
-    showMax();
-  }
-  function fillSuggestions() { fillExercises(); }
 
   function renderToday() {
     $('today').textContent = dfLong.format(Date.now());
@@ -1156,117 +1092,32 @@ a.lnk { color: var(--accent); font-weight: 600; }
     fillSuggestions();
   }
 
-  /* ---------- Trainingsplan ---------- */
-  var LS_TP = 'mein-gewicht-trainingsplan-v1';
-  var plan = [];          // { id, group, name, t }
-  var armedP = null, armPTimer = null;
-  var validPlan = function (x) { return x && typeof x.name === 'string' && x.name && GROUPS.indexOf(x.group) >= 0; };
-  var savePlan = function () { lsSet(LS_TP, plan); };
-  var byName = function (a, b) { return a.name.localeCompare(b.name, 'de'); };
-
-  function loadPlan() {
-    var raw = null;
-    try { raw = localStorage.getItem(LS_TP); } catch (e) {}
-    if (raw === null) {   // erste Nutzung: bisher trainierte Übungen in den Plan übernehmen
-      var base = Date.now();
-      plan = suggestions('').filter(function (x) { return grp(x.group); }).map(function (x, i) {
-        return { id: String(base + i), group: x.group, name: x.name, t: base + i };
-      });
-      savePlan();
-      return;
-    }
-    plan = ls(LS_TP, validPlan);
-  }
-
-  function plmsg(text, isErr) { var m = $('plmsg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
-
-  function renderPlan() {
-    var box = $('planBox');
-    clear(box);
-    $('planEmpty').hidden = plan.length > 0;
-    GROUPS.forEach(function (g) {
-      var list = plan.filter(function (x) { return x.group === g; }).sort(byName);
-      if (!list.length) return;
-      box.appendChild(cell('h3', g));
-      var ul = document.createElement('ul'); ul.className = 'list';
-      list.forEach(function (x) {
-        var li = document.createElement('li');
-        var what = document.createElement('div'); what.className = 'what';
-        what.appendChild(cell('div', x.name, 'vals'));
-        var p = lastMax(x.name);
-        what.appendChild(cell('div', p ? 'Letztes Maximalgewicht: ' + nfx(p.kg) + ' kg (' + dfDay.format(p.t) + ')' : 'Noch nicht trainiert', 'when'));
-        var del = document.createElement('button'); del.type = 'button';
-        var isArmed = armedP === x.id;
-        del.className = 'del' + (isArmed ? ' armed' : '');
-        del.textContent = isArmed ? 'Wirklich entfernen?' : 'Entfernen';
-        del.addEventListener('click', function () {
-          if (armedP === x.id) {
-            clearTimeout(armPTimer); armedP = null;
-            plan = plan.filter(function (y) { return y.id !== x.id; });
-            savePlan(); renderPlan(); fillExercises();
-            plmsg('Übung entfernt. Deine bisherigen Trainings bleiben erhalten.');
-            return;
-          }
-          armedP = x.id;
-          clearTimeout(armPTimer);
-          armPTimer = setTimeout(function () { armedP = null; renderPlan(); }, 3000);
-          renderPlan();
-        });
-        li.appendChild(what); li.appendChild(del);
-        ul.appendChild(li);
-      });
-      box.appendChild(ul);
-    });
-  }
-
-  $('plGroup').addEventListener('change', function () {
-    var g = $('plGroup').value;
-    $('plMore').hidden = !g;
-    plmsg('');
-    if (g) $('plName').focus();
-  });
-  $('plf').addEventListener('input', function () { plmsg(''); });
-  $('plf').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var g = $('plGroup').value;
-    if (!g) { plmsg('Bitte zuerst eine Muskelgruppe wählen.', true); return; }
-    var name = $('plName').value.trim().slice(0, 60);
-    if (!name) { plmsg('Bitte einen Namen für die Übung eingeben.', true); return; }
-    var dup = plan.filter(function (x) { return keyOf(x.name) === keyOf(name); })[0];
-    if (dup) { plmsg(dup.name + ' gibt es schon im Plan' + (dup.group === g ? '.' : ' bei ' + dup.group + '.'), true); return; }
-    var t = Date.now();
-    plan.push({ id: String(t), group: g, name: name, t: t });
-    savePlan();
-    $('plName').value = '';
-    plmsg('Hinzugefügt: ' + name + ' (' + g + ')');
-    renderPlan(); fillExercises();
-    $('plName').focus();
-  });
-
   $('pf').addEventListener('input', function () { pmsg(''); });
   $('exGroup').addEventListener('change', function () {
     var g = $('exGroup').value;
     $('paMore').hidden = !g;
     pmsg('');
-    fillExercises();
-    if (g && !$('exRow').hidden) $('exName').focus();
+    fillSuggestions();
+    if (g) $('exName').focus();
   });
   $('exName').addEventListener('change', function () {
-    showMax();
-    if ($('exName').value) $('exKg').focus();
+    var k = keyOf($('exName').value);
+    if (!k || $('exKg').value.trim()) return;
+    var hit = suggestions('').filter(function (x) { return keyOf(x.name) === k; })[0];
+    if (hit) $('exKg').value = nfx(hit.kg);
   });
   $('pf').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var g = $('exGroup').value;
     if (!g) { pmsg('Bitte zuerst eine Muskelgruppe wählen.', true); return; }
     var name = $('exName').value.trim();
-    if (!name) { pmsg('Bitte eine Übung wählen.', true); return; }
+    if (!name) { pmsg('Bitte einen Namen für die Übung eingeben.', true); return; }
     var kg = parse($('exKg').value);
     if (!isFinite(kg) || kg < 0 || kg > 500) { pmsg('Gewicht: bitte einen Wert zwischen 0 und 500 kg eingeben.', true); return; }
     kg = Math.round(kg * 100) / 100;
     draft.push({ id: String(Date.now()) + '-' + draft.length, group: g, name: name.slice(0, 60), kg: kg });
     saveDraft();
-    $('exName').value = ''; $('exKg').value = ''; showMax();
+    $('exName').value = ''; $('exKg').value = '';
     pmsg('Hinzugefügt: ' + name.slice(0, 60) + ' · ' + nfx(kg) + ' kg');
     smsg('');
     renderDraft();
@@ -1527,7 +1378,7 @@ a.lnk { color: var(--accent); font-weight: 600; }
   var persisted = null;
   var lastBackup = function () { try { return Number(localStorage.getItem(LS_BK)) || 0; } catch (e) { return 0; } };
   function bkMsg(text, isErr) { var m = $('bkMsg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
-  var hasData = function () { return entries.length + sessions.length + lifts.length + plan.length > 0; };
+  var hasData = function () { return entries.length + sessions.length + lifts.length > 0; };
 
   function renderBackup() {
     var last = lastBackup();
@@ -1543,7 +1394,7 @@ a.lnk { color: var(--accent); font-weight: 600; }
   }
 
   function exportAll() {
-    var data = { app: 'mein-gewicht', version: 1, exported: new Date().toISOString(), weights: entries, sessions: sessions, lifts: lifts, plan: plan };
+    var data = { app: 'mein-gewicht', version: 1, exported: new Date().toISOString(), weights: entries, sessions: sessions, lifts: lifts };
     var name = 'mein-gewicht-sicherung-' + dayKey(Date.now()) + '.json';
     try {
       var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -1583,31 +1434,11 @@ a.lnk { color: var(--accent); font-weight: 600; }
     var a = mergeInto(entries, d.weights, valid);
     var b = mergeInto(sessions, d.sessions, validSess);
     var c = mergeInto(lifts, d.lifts, validLift);
-    var e = mergePlanIn(d.plan);
-    saveLocal(); saveSessions(); saveLifts(); savePlan();
+    saveLocal(); saveSessions(); saveLifts();
     render();
-    bkMsg(a + b + c + e === 0
+    bkMsg(a + b + c === 0
       ? 'Nichts Neues in dieser Datei. Alles war schon vorhanden.'
-      : 'Übernommen: ' + a + ' Körperwerte, ' + b + ' Trainingstage, ' + c + ' Einträge bei Road to 1 Mio. kg, ' + e + ' Übungen im Trainingsplan. Vorhandenes blieb unverändert.');
-  }
-
-  function mergePlanIn(incoming) {
-    var have = {}, n = 0;
-    plan.forEach(function (x) { have[keyOf(x.name)] = true; });
-    var add = function (x, g, t) {
-      var k = keyOf(x);
-      if (!x || have[k]) return;
-      have[k] = true;
-      plan.push({ id: String(t), group: g, name: String(x).slice(0, 60), t: t });
-      n++;
-    };
-    (Array.isArray(incoming) ? incoming : []).forEach(function (x, i) {
-      if (validPlan(x)) add(x.name, x.group, typeof x.t === 'number' ? x.t : Date.now() + i);
-    });
-    suggestions('').forEach(function (x, i) {   // Übungen aus importierten Trainings ebenfalls in den Plan
-      if (grp(x.group)) add(x.name, x.group, Date.now() + 1000 + i);
-    });
-    return n;
+      : 'Übernommen: ' + a + ' Körperwerte, ' + b + ' Trainingstage, ' + c + ' Einträge bei Road to 1 Mio. kg. Vorhandenes blieb unverändert.');
   }
 
   $('bkExport').addEventListener('click', exportAll);
@@ -1634,7 +1465,6 @@ a.lnk { color: var(--accent); font-weight: 600; }
   function render() {
     renderDaten();
     renderTraining();
-    renderPlan();
     renderRoad();
     renderBackup();
     if (!$('p-statistiken').hidden) renderStats();
