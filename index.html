@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mein Gewicht</title>
-<meta name="description" content="Gewicht, Umfänge, Trainingstagebuch und Road to 1.000.000 kg. Alle Daten bleiben auf deinem Gerät.">
+<title>Level Up</title>
+<meta name="apple-mobile-web-app-title" content="Level Up">
+<meta name="description" content="Gewicht, Umfänge, Trainingsplan, Trainingstag, Statistiken und Road to 1.000.000 kg. Alle Daten bleiben auf deinem Gerät.">
 <meta name="theme-color" content="#EDF6F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1815" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,6 +20,61 @@ img { max-width: 100%; }
 .upd { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 14px; background: var(--accent); color: var(--accent-fg); font: 500 0.9375rem/1.3 var(--f-body); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
 .upd button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent-fg); color: var(--accent); font: 600 0.9375rem/1 var(--f-body); cursor: pointer; }
 
+
+/* Tagesplan: abhaken */
+.max { margin: 8px 0 0; min-height: 1.3em; font-size: 0.875rem; color: var(--accent); font-weight: 600; }
+.tpprog { margin: 0 0 10px; font-size: 0.9375rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tpbar { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 0 0 12px; }
+.tpbar > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; }
+ul.tp li { gap: 8px; flex-wrap: wrap; }
+ul.tp .what { flex: 1 1 0; }
+.chk { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin: -2px 0 -2px -6px; border: 0; background: transparent; padding: 0; cursor: pointer; border-radius: 12px; }
+.chk i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; border: 2px solid var(--accent); background: var(--surface); color: var(--accent-fg); }
+.chk svg { width: 18px; height: 18px; opacity: 0; }
+.chk[aria-checked="true"] i { background: var(--accent); }
+.chk[aria-checked="true"] svg { opacity: 1; }
+.chk:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+ul.tp li.done .vals { text-decoration: line-through; color: var(--muted); font-weight: 500; }
+.btnrow { flex: 0 0 100%; display: flex; gap: 4px; padding-left: 42px; margin-top: -6px; }
+
+/* Pausen-Timer */
+.timer { display: grid; justify-items: center; gap: 0; }
+.ring { position: relative; width: min(220px, 100%); aspect-ratio: 1; margin: 4px 0 18px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 8; }
+.ring .rb { stroke: var(--soft); }
+.ring .rf { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 339.292; stroke-dashoffset: 0; }
+.ringtxt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 2px; }
+.ringtxt span { font: 700 2.75rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.ringtxt small { font-size: 0.875rem; color: var(--muted); }
+.ring.done .rf { stroke: var(--accent); }
+.ring.done .ringtxt small { color: var(--accent); font-weight: 600; }
+.presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.pre { display: grid; justify-items: center; gap: 4px; min-height: 76px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--fg); cursor: pointer; font-family: var(--f-body); }
+.pre b { font: 700 1.5rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.pre span { font-size: 0.6875rem; color: var(--muted); }
+.pre[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.pre[aria-pressed="true"] span { color: var(--accent-fg); opacity: 0.85; }
+.pre:focus-visible, .save:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.timer .save { max-width: none; }
+
+/* Zielgewicht im Kopfbereich */
+.gtiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.gtiles > div { display: grid; gap: 4px; padding: 10px 10px 11px; border-radius: 12px; background: var(--surface); min-width: 0; }
+.gtiles .gl { font: 600 0.6875rem/1.2 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.gtiles b { font: 700 1.1875rem/1.1 var(--f-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.gbar { height: 8px; margin-top: 12px; border-radius: 99px; background: var(--surface); overflow: hidden; }
+.gbar > span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); }
+.hero .gtext { margin-top: 8px; font-size: 0.875rem; color: var(--fg); min-height: 1.3em; }
+.hero .herosub { margin-top: 10px; }
+.goalbtn { margin-top: 12px; min-height: 44px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 10px; background: transparent; color: var(--accent); font: 600 0.875rem/1 var(--f-body); cursor: pointer; }
+.goalbtn:focus-visible, .gsave:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.goalform { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface); }
+.goalform label { display: block; margin-bottom: 8px; font: 600 0.75rem/1.2 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.goalform .grow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.gsave { min-height: 48px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font: 600 0.9375rem/1 var(--f-body); cursor: pointer; }
+
+.lu { display: none; }
 /* Layout: title, then three tabs (a row on phones, a left rail from 720px). Each tab is one narrow column: input first, results below. */
 :root {
   --bg: #EDF6F2;
@@ -80,8 +136,9 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 main { max-width: 460px; margin: 0 auto; display: grid; gap: 18px; min-width: 0; }
-.pages { display: grid; gap: 28px; min-width: 0; }
-.page { display: grid; gap: 28px; min-width: 0; }
+.pages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; }
+.page > * { min-width: 0; }
 h1 { font: 700 1.25rem/1.2 var(--f-display); letter-spacing: -0.01em; margin: 0; }
 h2, h3 { font: 600 0.75rem/1.2 var(--f-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
 h3 { margin-top: 22px; }
@@ -90,16 +147,18 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.shell { display: grid; gap: 22px; min-width: 0; }
-.nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
-.nav a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 4px 3px; border-radius: 9px; color: var(--fg); text-decoration: none; font: 500 0.75rem/1.15 var(--f-body); hyphens: auto; }
+.shell { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: start; min-width: 0; }
+.nav { display: grid; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); position: sticky; top: 12px; min-width: 0; }
+.nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 2px; border-radius: 10px; color: var(--fg); text-decoration: none; text-align: center; font: 500 0.6875rem/1.15 var(--f-body); hyphens: auto; min-width: 0; }
+.nav svg { flex: none; }
 .nav a[aria-current="page"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
 @media (min-width: 720px) {
   main { max-width: 760px; }
-  .shell { grid-template-columns: 190px minmax(0, 460px); gap: 32px; justify-content: center; align-items: start; }
-  .nav { grid-template-columns: 1fr; position: sticky; top: 20px; }
-  .nav a { justify-content: flex-start; padding: 4px 12px; font-size: 1rem; }
+  .shell { grid-template-columns: 190px minmax(0, 460px); gap: 32px; justify-content: center; }
+  .nav { top: 20px; }
+  .nav a { flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 48px; padding: 6px 12px; text-align: left; font-size: 1rem; }
 }
+
 
 .hero { padding: 22px 20px; border-radius: 20px; background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); border: 1px solid var(--line); }
 .hero p { margin: 0; }
@@ -205,21 +264,55 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
 .remind span { flex: 1 1 14rem; min-width: 0; }
 .remind button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font: 600 0.9375rem/1 var(--f-body); cursor: pointer; }
 .entry .save.alt + .save.alt { margin-top: 10px; }
+.exmax { margin: 10px 0 0; min-height: 1.3em; font: 600 0.9375rem/1.3 var(--f-body); color: var(--accent); }
+a.lnk { color: var(--accent); font-weight: 600; }
 .entry p.note { margin: 12px 0 0; }
+
+/* Schmale Handys: steht ganz am Ende, damit es die Grundregeln überschreibt */
+@media (max-width: 719px) {
+  .hero { padding: 16px 14px; border-radius: 16px; }
+  .hero .hello { font-size: 1.375rem; }
+  .hero .big { font-size: 1.625rem; }
+  .girths .fld span { display: none; }
+  .girths .lu { display: inline; text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 500; }
+  .gtiles { gap: 6px; }
+  .gtiles > div { padding: 8px 8px 9px; }
+  .gtiles b { font-size: 0.9375rem; white-space: nowrap; }
+  .gtiles .gl { font-size: 0.625rem; letter-spacing: 0.03em; }
+  .entry { padding: 12px; }
+  .dial { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
+  .step { height: 44px; }
+  #w { font-size: 2.125rem; }
+  .girths { gap: 6px; }
+  .fld { padding: 0 6px; gap: 2px; }
+  .fld input { font-size: 0.9375rem; }
+  .fld span { font-size: 0.6875rem; }
+  .pa-row { grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; }
+  table.cal th.wk { width: 2.4rem; font-size: 0.6875rem; }
+  .dot2 { width: 24px; height: 24px; line-height: 24px; font-size: 0.6875rem; }
+  table.wk { font-size: 0.8125rem; }
+  table.wk th, table.wk td { padding: 10px 3px; }
+  table.wk thead th { white-space: normal; font-size: 0.625rem; letter-spacing: 0.02em; }
+  table.wk .u { display: none; }
+  .stats { gap: 8px; }
+  .stats dd { font-size: 1.0625rem; }
+  .tab { padding: 0 12px; }
+}
 </style>
 </head>
 <body>
 
 
 <main>
-  <h1>Mein Gewicht</h1>
+  <h1>Level Up</h1>
 
   <div class="shell">
     <nav class="nav" aria-label="Bereiche">
-      <a href="#daten" id="n-daten">Meine Daten</a>
-      <a href="#training" id="n-training">Trainings&shy;tagebuch</a>
-      <a href="#statistiken" id="n-statistiken">Statistiken</a>
-      <a href="#road" id="n-road">Road to 1 Mio. kg</a>
+      <a href="#daten" id="n-daten"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Meine Daten</span></a>
+      <a href="#plan" id="n-plan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M7 5.5H5V21h14V5.5h-2"/><path d="M9 12h6M9 16h6"/></svg><span>Trainings&shy;plan</span></a>
+      <a href="#statistiken" id="n-statistiken"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Statistiken</span></a>
+      <a href="#road" id="n-road"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>Road to 1&nbsp;Mio. kg</span></a>
+      <a href="#timer" id="n-timer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5"/></svg><span id="n-timer-txt">Timer</span></a>
     </nav>
 
     <div class="pages">
@@ -229,7 +322,23 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
         <section class="hero" aria-label="Begrüßung">
           <p class="hello" id="hello"></p>
           <p class="herodate" id="heroDate"></p>
+          <div class="gtiles" aria-label="Gewicht und Ziel">
+            <div><span class="gl">Aktuell</span><b id="hgNow">–</b></div>
+            <div><span class="gl">Ziel</span><b id="hgGoal">–</b></div>
+            <div><span class="gl" id="hgLeftL">Noch</span><b id="hgLeft">–</b></div>
+          </div>
+          <div class="gbar" id="hgBar" hidden role="progressbar" aria-label="Fortschritt zum Zielgewicht" aria-valuemin="0" aria-valuemax="100"><span id="hgFill"></span></div>
+          <p class="gtext" id="hgText" aria-live="polite"></p>
           <p class="herosub" id="heroSub"></p>
+          <button type="button" class="goalbtn" id="goalEdit" aria-expanded="false" aria-controls="goalForm">Zielgewicht festlegen</button>
+          <form id="goalForm" class="goalform" autocomplete="off" novalidate hidden>
+            <label for="goalIn">Zielgewicht</label>
+            <div class="grow">
+              <div class="fld"><input id="goalIn" type="text" inputmode="decimal" placeholder="z. B. 78,0"><span>kg</span></div>
+              <button type="submit" class="gsave">Speichern</button>
+            </div>
+            <p class="msg" id="goalMsg" role="status"></p>
+          </form>
         </section>
 
         <div class="remind" id="bkRemind" hidden>
@@ -251,15 +360,15 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
           <p class="sub">Umfänge, nur wenn du sie gemessen hast</p>
           <div class="girths">
             <div>
-              <label for="belly">Bauch</label>
+              <label for="belly">Bauch<span class="lu"> cm</span></label>
               <div class="fld"><input id="belly" type="text" inputmode="decimal" placeholder="0,0"><span>cm</span></div>
             </div>
             <div>
-              <label for="chest">Brust</label>
+              <label for="chest">Brust<span class="lu"> cm</span></label>
               <div class="fld"><input id="chest" type="text" inputmode="decimal" placeholder="0,0"><span>cm</span></div>
             </div>
             <div>
-              <label for="biceps">Bizeps</label>
+              <label for="biceps">Bizeps<span class="lu"> cm</span></label>
               <div class="fld"><input id="biceps" type="text" inputmode="decimal" placeholder="0,0"><span>cm</span></div>
             </div>
           </div>
@@ -282,8 +391,90 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
         </section>
       </div>
 
-      <!-- ===== Reiter 2: Trainingstagebuch ===== -->
-      <div class="page" id="p-training" hidden>
+      <!-- ===== Reiter: Trainingsplan ===== -->
+      <div class="page" id="p-plan" hidden>
+        <section aria-labelledby="h-tp">
+          <h2 id="h-tp">Heute geplant</h2>
+          <p class="hint" style="margin-bottom:14px">Plane morgens, was du trainieren willst. Im Gym hakst du jede Übung ab. Sie zählt dann bei Road to 1 Mio. kg und in den Statistiken.</p>
+          <form id="tpf" class="entry" autocomplete="off" novalidate>
+            <label for="tpGroup">Muskelgruppe</label>
+            <select id="tpGroup" class="sel">
+              <option value="">Auswählen …</option>
+              <option value="Brust">Brust</option>
+              <option value="Rücken">Rücken</option>
+              <option value="Bizeps">Bizeps</option>
+              <option value="Trizeps">Trizeps</option>
+              <option value="Schulter">Schulter</option>
+              <option value="Beine">Beine</option>
+            </select>
+            <div id="tpMore" hidden>
+              <p class="hint" id="tpNone" hidden>Für diese Muskelgruppe gibt es noch keine Übung. Lege sie unten bei "Deine Übungen" an.</p>
+              <div id="tpRow">
+                <div class="wide">
+                  <label for="tpName">Übung</label>
+                  <select id="tpName" class="sel"></select>
+                  <p class="max" id="tpMax" aria-live="polite"></p>
+                </div>
+                <div class="girths wide">
+                  <div>
+                    <label for="tpKg">Gewicht<span class="lu"> kg</span></label>
+                    <div class="fld"><input id="tpKg" type="text" inputmode="decimal" placeholder="0,0"><span>kg</span></div>
+                  </div>
+                  <div>
+                    <label for="tpSets">Sätze</label>
+                    <div class="fld"><input id="tpSets" type="text" inputmode="numeric" placeholder="1"></div>
+                  </div>
+                  <div>
+                    <label for="tpReps">Wdh.</label>
+                    <div class="fld"><input id="tpReps" type="text" inputmode="numeric" placeholder="10"></div>
+                  </div>
+                </div>
+                <button type="submit" class="save" id="tpAdd">Zum Tagesplan hinzufügen</button>
+              </div>
+            </div>
+            <p class="msg" id="tpmsg" role="status"></p>
+          </form>
+          <h3 id="tpHead">Tagesplan</h3>
+          <p class="tpprog" id="tpProg" aria-live="polite"></p>
+          <div class="tpbar" id="tpBar" hidden><span id="tpBarFill"></span></div>
+          <p class="hint" id="tpEmpty">Noch nichts geplant. Wähle oben eine Muskelgruppe und eine Übung.</p>
+          <ul class="list tp" id="tpList"></ul>
+        </section>
+
+        <section aria-labelledby="h-plan">
+          <h2 id="h-plan">Übungen anlegen</h2>
+          <p class="hint" style="margin-bottom:14px">Lege hier deine Übungen an. Sie stehen dann im Tagesplan und beim Trainingstag zur Auswahl.</p>
+          <form id="plf" class="entry" autocomplete="off" novalidate>
+            <label for="plGroup">Muskelgruppe</label>
+            <select id="plGroup" class="sel">
+              <option value="">Auswählen …</option>
+              <option value="Brust">Brust</option>
+              <option value="Rücken">Rücken</option>
+              <option value="Bizeps">Bizeps</option>
+              <option value="Trizeps">Trizeps</option>
+              <option value="Schulter">Schulter</option>
+              <option value="Beine">Beine</option>
+            </select>
+            <div id="plMore" hidden>
+              <div class="wide">
+                <label for="plName">Übung</label>
+                <div class="fld txt"><input id="plName" type="text" maxlength="60" placeholder="z. B. Bankdrücken" enterkeyhint="done"></div>
+              </div>
+              <button type="submit" class="save" id="plAdd">Zum Plan hinzufügen</button>
+            </div>
+            <p class="msg" id="plmsg" role="status"></p>
+          </form>
+        </section>
+
+        <section aria-labelledby="h-planlist">
+          <h2 id="h-planlist">Deine Übungen</h2>
+          <p class="hint" id="planEmpty">Noch keine Übung im Plan. Wähle oben eine Muskelgruppe und gib den Namen deiner ersten Übung ein.</p>
+          <div id="planBox"></div>
+        </section>
+      </div>
+
+      <!-- ===== Reiter 3: Statistiken ===== -->
+      <div class="page" id="p-statistiken" hidden>
         <section aria-labelledby="h-day">
           <h2 id="h-day">Trainingstag</h2>
           <form id="pf" class="entry" autocomplete="off" novalidate>
@@ -299,18 +490,21 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
               <option value="Beine">Beine</option>
             </select>
             <div id="paMore" hidden>
-              <div class="pa-row">
-                <div>
-                  <label for="exName">Übung</label>
-                  <div class="fld txt"><input id="exName" type="text" maxlength="60" list="exList" placeholder="z. B. Bankdrücken" enterkeyhint="next"></div>
-                  <datalist id="exList"></datalist>
+              <p class="hint" id="exNoneBox" style="margin-top:14px" hidden><span id="exNoneTxt"></span> <a class="lnk" href="#plan">Zum Trainingsplan</a></p>
+              <div id="exRow">
+                <div class="pa-row">
+                  <div>
+                    <label for="exName">Übung</label>
+                    <select id="exName" class="sel"></select>
+                  </div>
+                  <div>
+                    <label for="exKg">Gewicht</label>
+                    <div class="fld"><input id="exKg" type="text" inputmode="decimal" placeholder="0,0"><span>kg</span></div>
+                  </div>
                 </div>
-                <div>
-                  <label for="exKg">Gewicht</label>
-                  <div class="fld"><input id="exKg" type="text" inputmode="decimal" placeholder="0,0"><span>kg</span></div>
-                </div>
+                <p class="exmax" id="exMax" aria-live="polite"></p>
+                <button type="submit" class="save alt" id="addEx">Zum Training hinzufügen</button>
               </div>
-              <button type="submit" class="save alt" id="addEx">Zum Training hinzufügen</button>
             </div>
             <p class="msg" id="pmsg" role="status"></p>
           </form>
@@ -339,12 +533,9 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
           <p class="hint" id="progEmpty">Sobald du ein Training gespeichert hast, siehst du hier deine Steigerung.</p>
           <div id="prog"></div>
         </section>
-      </div>
 
-      <!-- ===== Reiter 3: Statistiken ===== -->
-      <div class="page" id="p-statistiken" hidden>
         <section aria-labelledby="h-tr">
-          <h2 id="h-tr">Training</h2>
+          <h2 id="h-tr">Trainingsstatistik</h2>
           <dl class="stats">
             <div><dt>Trainingstage</dt><dd id="t-all">–</dd></div>
             <div><dt>Letzte 4 Wochen</dt><dd id="t-4w">–</dd></div>
@@ -425,6 +616,27 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
 
 
       <!-- ===== Reiter 4: Road to 1.000.000 kg ===== -->
+      <div class="page" id="p-timer" hidden>
+        <section aria-labelledby="h-timer">
+          <h2 id="h-timer">Pausen-Timer</h2>
+          <p class="hint" style="margin-bottom:14px">Tippe auf eine Zeit, dann startet die Pause. Am Ende piept es kurz.</p>
+          <div class="entry timer">
+            <div class="ring" role="timer" aria-live="off">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rb" cx="60" cy="60" r="54"/><circle class="rf" id="tmRing" cx="60" cy="60" r="54"/></svg>
+              <div class="ringtxt"><span id="tmTime">1:30</span><small id="tmState">Bereit</small></div>
+            </div>
+            <div class="presets" role="group" aria-label="Pausenzeit wählen">
+              <button type="button" class="pre" data-s="60"><b>60</b><span>Sekunden</span></button>
+              <button type="button" class="pre" data-s="90"><b>90</b><span>Sekunden</span></button>
+              <button type="button" class="pre" data-s="120"><b>120</b><span>Sekunden</span></button>
+            </div>
+            <button type="button" class="save alt" id="tmStop" disabled>Stopp</button>
+            <button type="button" class="save alt" id="tmTest">Ton testen</button>
+            <p class="msg" id="tmMsg" role="status"></p>
+          </div>
+        </section>
+      </div>
+
       <div class="page" id="p-road" hidden>
         <section class="hero" aria-label="Fortschritt">
           <p class="hello">Road to 1.000.000 kg</p>
@@ -438,7 +650,7 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
           <form id="rf" class="entry" autocomplete="off" novalidate>
             <div class="girths">
               <div>
-                <label for="rKg">Gewicht</label>
+                <label for="rKg">Gewicht<span class="lu"> kg</span></label>
                 <div class="fld"><input id="rKg" type="text" inputmode="decimal" placeholder="0,0"><span>kg</span></div>
               </div>
               <div>
@@ -599,6 +811,8 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
     sessions = loadSessions();
     legacy = loadLegacy();
     lifts = loadLifts();
+    loadPlan();
+    loadTp();
     ready(); setNet(note); render();
   }
 
@@ -662,17 +876,17 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
   }
 
   /* ---------- Reiter ---------- */
-  var TABS = ['daten', 'training', 'statistiken', 'road'];
+  var TABS = ['daten', 'plan', 'statistiken', 'road', 'timer'];
   function showTab() {
     var h = (location.hash || '').replace('#', '');
+    if (h === 'training') h = 'statistiken';
     var cur = TABS.indexOf(h) >= 0 ? h : 'daten';
     TABS.forEach(function (t) {
       $('p-' + t).hidden = t !== cur;
       var a = $('n-' + t);
       if (t === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    if (cur === 'statistiken') renderStats();
-    if (cur === 'training') renderToday();
+    if (cur === 'statistiken') { renderStats(); renderToday(); }
   }
 
   /* ---------- Wochen ---------- */
@@ -826,18 +1040,84 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
     });
   }
 
+
+  /* ---------- Zielgewicht ---------- */
+  var LS_GOAL = 'mein-gewicht-ziel-v1';
+  var goal = null;
+  var validGoal = function (g) { return typeof g === 'number' && isFinite(g) && g >= 20 && g <= 400; };
+  function loadGoal() {
+    try { var g = JSON.parse(localStorage.getItem(LS_GOAL)); goal = validGoal(g) ? g : null; } catch (e) { goal = null; }
+  }
+  function saveGoal() {
+    try { if (goal === null) localStorage.removeItem(LS_GOAL); else localStorage.setItem(LS_GOAL, JSON.stringify(goal)); } catch (e) {}
+  }
+  function renderGoal() {
+    var kgs = series('kg');
+    var now = kgs[0] ? kgs[0].kg : null;
+    var start = kgs.length ? kgs[kgs.length - 1].kg : null;
+    $('hgNow').textContent = now !== null ? nf(now) + ' kg' : '–';
+    $('hgGoal').textContent = goal !== null ? nf(goal) + ' kg' : '–';
+    var left = '–', leftL = 'Noch', text = '', pct = null;
+    if (goal === null) {
+      text = now !== null ? 'Lege ein Zielgewicht fest, dann siehst du hier jedes Mal, wie weit es noch ist.' : '';
+    } else if (now !== null) {
+      var diff = now - goal;
+      var reached = start !== null && start !== goal ? (start > goal ? now <= goal : now >= goal) : Math.abs(diff) < 0.05;
+      if (reached) {
+        left = 'Erreicht'; leftL = 'Ziel'; text = 'Ziel erreicht!'; pct = 100;
+      } else {
+        left = nf(Math.abs(diff)) + ' kg';
+        if (start !== null && Math.abs(start - goal) > 0.05) {
+          pct = Math.max(0, Math.min(100, (start - now) / (start - goal) * 100));
+          text = 'Noch ' + nf(Math.abs(diff)) + ' kg bis zum Ziel · ' + Math.round(pct) + ' % geschafft';
+        } else text = 'Noch ' + nf(Math.abs(diff)) + ' kg bis zum Ziel.';
+      }
+    } else {
+      text = 'Trage unten dein Gewicht ein, um den Weg zum Ziel zu sehen.';
+    }
+    $('hgLeft').textContent = left;
+    $('hgLeftL').textContent = leftL;
+    $('hgText').textContent = text;
+    $('hgBar').hidden = pct === null;
+    if (pct !== null) { $('hgFill').style.width = pct.toFixed(1) + '%'; $('hgBar').setAttribute('aria-valuenow', String(Math.round(pct))); }
+    $('goalEdit').textContent = goal === null ? 'Zielgewicht festlegen' : 'Zielgewicht ändern';
+  }
+  $('goalEdit').addEventListener('click', function () {
+    var open = $('goalForm').hidden;
+    $('goalForm').hidden = !open;
+    $('goalEdit').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('goalMsg').textContent = '';
+    if (open) { $('goalIn').value = goal !== null ? nf(goal) : ''; $('goalIn').focus(); }
+  });
+  $('goalForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var raw = $('goalIn').value.trim();
+    var m = $('goalMsg');
+    if (!raw) {
+      goal = null; saveGoal(); renderGoal();
+      $('goalForm').hidden = true; $('goalEdit').setAttribute('aria-expanded', 'false');
+      return;
+    }
+    var g = parse(raw);
+    if (!validGoal(g)) { m.textContent = 'Zielgewicht: bitte einen Wert zwischen 20 und 400 kg eingeben.'; m.className = 'msg err'; return; }
+    goal = Math.round(g * 10) / 10;
+    saveGoal(); renderGoal();
+    $('goalForm').hidden = true; $('goalEdit').setAttribute('aria-expanded', 'false');
+  });
+
   function renderHero() {
     var now = new Date(), h = now.getHours();
     $('hello').textContent = h >= 5 && h < 10 ? 'Guten Morgen' : h >= 10 && h < 17 ? 'Guten Tag' : h >= 17 && h < 22 ? 'Guten Abend' : 'Hallo';
     $('heroDate').textContent = dfLong.format(now.getTime());
     var last = series('kg')[0];
     $('heroSub').textContent = last
-      ? 'Zuletzt gewogen: ' + nf(last.kg) + ' kg am ' + dfDay.format(last.t)
-      : 'Trage unten dein Gewicht ein, um zu starten.';
+      ? 'Zuletzt gewogen am ' + dfDay.format(last.t)
+      : 'Noch nichts eingetragen.';
   }
 
   function renderDaten() {
     renderHero();
+    renderGoal();
     M.forEach(function (m) {
       var s = series(m.k);
       $(m.id).placeholder = s[0] ? nf(s[0][m.k]) : '0,0';
@@ -937,13 +1217,33 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
       .sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
   }
 
-  function fillSuggestions() {
-    var dl = $('exList');
-    clear(dl);
-    suggestions($('exGroup').value).forEach(function (x) {
-      var o = document.createElement('option'); o.value = x.name; dl.appendChild(o);
-    });
+  function lastMax(name) {
+    var o = exAgg()[keyOf(name)];
+    return o ? o.pts[o.pts.length - 1] : null;
   }
+
+  function showMax() {
+    var n = $('exName').value, box = $('exMax');
+    var p = n ? lastMax(n) : null;
+    box.textContent = !n ? ''
+      : p ? 'Letztes Maximalgewicht: ' + nfx(p.kg) + ' kg (' + dfDay.format(p.t) + ')'
+      : 'Noch kein Gewicht für diese Übung gespeichert.';
+    $('exKg').placeholder = p ? nfx(p.kg) : '0,0';
+  }
+
+  function fillExercises() {
+    var g = $('exGroup').value, s = $('exName'), keep = s.value;
+    var list = plan.filter(function (x) { return x.group === g; }).sort(byName);
+    clear(s);
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Übung wählen …'; s.appendChild(o0);
+    list.forEach(function (x) { var o = document.createElement('option'); o.value = x.name; o.textContent = x.name; s.appendChild(o); });
+    if (keep && list.some(function (x) { return x.name === keep; })) s.value = keep;
+    $('exRow').hidden = !list.length;
+    $('exNoneBox').hidden = !g || list.length > 0;
+    $('exNoneTxt').textContent = g ? 'Für ' + g + ' gibt es noch keine Übung. Lege sie zuerst im Trainingsplan an.' : '';
+    showMax();
+  }
+  function fillSuggestions() { fillExercises(); }
 
   function renderToday() {
     $('today').textContent = dfLong.format(Date.now());
@@ -1009,7 +1309,7 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
   }
 
   function sessSummary(s) {
-    return s.items.filter(validItem).map(function (it) { return it.name + ' ' + nfx(it.kg) + ' kg'; }).join(' · ');
+    return s.items.filter(validItem).map(function (it) { return it.name + ' ' + (it.sets && it.reps ? it.sets + '×' + it.reps + '× ' : '') + nfx(it.kg) + ' kg'; }).join(' · ');
   }
   function sessGroups(s) {
     var seen = {}, out = [];
@@ -1048,7 +1348,17 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
     clearTimeout(armSTimer); armedS = null;
     try {
       if (sessDb()) { await store.sCol.doc(s.id).delete(); }
-      else { sessions = sessions.filter(function (x) { return x.id !== s.id; }); saveSessions(); render(); }
+      else {
+        sessions = sessions.filter(function (x) { return x.id !== s.id; });
+        var pids = {};
+        s.items.forEach(function (i) { if (i.pid) pids[i.pid] = true; });
+        if (Object.keys(pids).length) {
+          tp.forEach(function (y) { if (pids[y.id]) { y.done = false; delete y.doneT; } });
+          lifts = lifts.filter(function (y) { return !pids[y.pid]; });
+          saveTp(); saveLifts();
+        }
+        saveSessions(); render();
+      }
       smsg('Training gelöscht.');
     } catch (e) {
       smsg('Löschen hat nicht geklappt. Versuch es noch einmal.', true);
@@ -1092,32 +1402,118 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
     fillSuggestions();
   }
 
+  /* ---------- Trainingsplan ---------- */
+  var LS_TP = 'mein-gewicht-trainingsplan-v1';
+  var plan = [];          // { id, group, name, t }
+  var armedP = null, armPTimer = null;
+  var validPlan = function (x) { return x && typeof x.name === 'string' && x.name && GROUPS.indexOf(x.group) >= 0; };
+  var savePlan = function () { lsSet(LS_TP, plan); };
+  var byName = function (a, b) { return a.name.localeCompare(b.name, 'de'); };
+
+  function loadPlan() {
+    var raw = null;
+    try { raw = localStorage.getItem(LS_TP); } catch (e) {}
+    if (raw === null) {   // erste Nutzung: bisher trainierte Übungen in den Plan übernehmen
+      var base = Date.now();
+      plan = suggestions('').filter(function (x) { return grp(x.group); }).map(function (x, i) {
+        return { id: String(base + i), group: x.group, name: x.name, t: base + i };
+      });
+      savePlan();
+      return;
+    }
+    plan = ls(LS_TP, validPlan);
+  }
+
+  function plmsg(text, isErr) { var m = $('plmsg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
+
+  function renderPlan() {
+    var box = $('planBox');
+    clear(box);
+    $('planEmpty').hidden = plan.length > 0;
+    GROUPS.forEach(function (g) {
+      var list = plan.filter(function (x) { return x.group === g; }).sort(byName);
+      if (!list.length) return;
+      box.appendChild(cell('h3', g));
+      var ul = document.createElement('ul'); ul.className = 'list';
+      list.forEach(function (x) {
+        var li = document.createElement('li');
+        var what = document.createElement('div'); what.className = 'what';
+        what.appendChild(cell('div', x.name, 'vals'));
+        var p = lastMax(x.name);
+        what.appendChild(cell('div', p ? 'Letztes Maximalgewicht: ' + nfx(p.kg) + ' kg (' + dfDay.format(p.t) + ')' : 'Noch nicht trainiert', 'when'));
+        var del = document.createElement('button'); del.type = 'button';
+        var isArmed = armedP === x.id;
+        del.className = 'del' + (isArmed ? ' armed' : '');
+        del.textContent = isArmed ? 'Wirklich entfernen?' : 'Entfernen';
+        del.addEventListener('click', function () {
+          if (armedP === x.id) {
+            clearTimeout(armPTimer); armedP = null;
+            plan = plan.filter(function (y) { return y.id !== x.id; });
+            savePlan(); renderPlan(); fillExercises(); fillTpExercises();
+            plmsg('Übung entfernt. Deine bisherigen Trainings bleiben erhalten.');
+            return;
+          }
+          armedP = x.id;
+          clearTimeout(armPTimer);
+          armPTimer = setTimeout(function () { armedP = null; renderPlan(); }, 3000);
+          renderPlan();
+        });
+        li.appendChild(what); li.appendChild(del);
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    });
+  }
+
+  $('plGroup').addEventListener('change', function () {
+    var g = $('plGroup').value;
+    $('plMore').hidden = !g;
+    plmsg('');
+    if (g) $('plName').focus();
+  });
+  $('plf').addEventListener('input', function () { plmsg(''); });
+  $('plf').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var g = $('plGroup').value;
+    if (!g) { plmsg('Bitte zuerst eine Muskelgruppe wählen.', true); return; }
+    var name = $('plName').value.trim().slice(0, 60);
+    if (!name) { plmsg('Bitte einen Namen für die Übung eingeben.', true); return; }
+    var dup = plan.filter(function (x) { return keyOf(x.name) === keyOf(name); })[0];
+    if (dup) { plmsg(dup.name + ' gibt es schon im Plan' + (dup.group === g ? '.' : ' bei ' + dup.group + '.'), true); return; }
+    var t = Date.now();
+    plan.push({ id: String(t), group: g, name: name, t: t });
+    savePlan();
+    $('plName').value = '';
+    plmsg('Hinzugefügt: ' + name + ' (' + g + ')');
+    renderPlan(); fillExercises(); fillTpExercises();
+    $('plName').focus();
+  });
+
   $('pf').addEventListener('input', function () { pmsg(''); });
   $('exGroup').addEventListener('change', function () {
     var g = $('exGroup').value;
     $('paMore').hidden = !g;
     pmsg('');
-    fillSuggestions();
-    if (g) $('exName').focus();
+    fillExercises();
+    if (g && !$('exRow').hidden) $('exName').focus();
   });
   $('exName').addEventListener('change', function () {
-    var k = keyOf($('exName').value);
-    if (!k || $('exKg').value.trim()) return;
-    var hit = suggestions('').filter(function (x) { return keyOf(x.name) === k; })[0];
-    if (hit) $('exKg').value = nfx(hit.kg);
+    showMax();
+    if ($('exName').value) $('exKg').focus();
   });
+
   $('pf').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var g = $('exGroup').value;
     if (!g) { pmsg('Bitte zuerst eine Muskelgruppe wählen.', true); return; }
     var name = $('exName').value.trim();
-    if (!name) { pmsg('Bitte einen Namen für die Übung eingeben.', true); return; }
+    if (!name) { pmsg('Bitte eine Übung wählen.', true); return; }
     var kg = parse($('exKg').value);
     if (!isFinite(kg) || kg < 0 || kg > 500) { pmsg('Gewicht: bitte einen Wert zwischen 0 und 500 kg eingeben.', true); return; }
     kg = Math.round(kg * 100) / 100;
     draft.push({ id: String(Date.now()) + '-' + draft.length, group: g, name: name.slice(0, 60), kg: kg });
     saveDraft();
-    $('exName').value = ''; $('exKg').value = '';
+    $('exName').value = ''; $('exKg').value = ''; showMax();
     pmsg('Hinzugefügt: ' + name.slice(0, 60) + ' · ' + nfx(kg) + ' kg');
     smsg('');
     renderDraft();
@@ -1150,6 +1546,293 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
       busyTr = false; trainButtons();
     }
   });
+
+
+  /* ---------- Tagesplan: planen und abhaken ---------- */
+  var LS_TD = 'mein-gewicht-tagesplan-v1';
+  var tp = [];            // { id, day, group, name, kg, sets, reps, done, doneT }
+  var armedTp = null, armTpTimer = null, tpKgTouched = false;
+  var validTp = function (x) {
+    return x && typeof x.id === 'string' && typeof x.name === 'string' && x.name && GROUPS.indexOf(x.group) >= 0 &&
+      typeof x.kg === 'number' && typeof x.sets === 'number' && typeof x.reps === 'number';
+  };
+  var saveTp = function () { lsSet(LS_TD, tp); };
+  function loadTp() {
+    var cut = Date.now() - 60 * 86400000;
+    tp = ls(LS_TD, validTp).filter(function (x) { return !x.done || (typeof x.doneT === 'number' && x.doneT > cut); });
+  }
+  function tpmsg(text, isErr) { var m = $('tpmsg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
+  var tpVol = function (x) { return x.kg * x.sets * x.reps; };
+  var tpWhat = function (x) { return x.sets + ' × ' + x.reps + ' × ' + nfx(x.kg) + ' kg'; };
+
+  function fillTpExercises() {
+    var g = $('tpGroup').value, s = $('tpName'), keep = s.value;
+    var list = plan.filter(function (x) { return x.group === g; }).sort(byName);
+    clear(s);
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Übung wählen …'; s.appendChild(o0);
+    list.forEach(function (x) { var o = document.createElement('option'); o.value = x.name; o.textContent = x.name; s.appendChild(o); });
+    if (keep && list.some(function (x) { return x.name === keep; })) s.value = keep;
+    $('tpMore').hidden = !g;
+    $('tpNone').hidden = !g || list.length > 0;
+    $('tpRow').hidden = !g || list.length === 0;
+    showTpMax();
+  }
+
+  function showTpMax() {
+    var n = $('tpName').value, p = n ? lastMax(n) : null;
+    $('tpMax').textContent = !n ? ''
+      : p ? 'Letztes Maximalgewicht: ' + nfx(p.kg) + ' kg (' + dfDay.format(p.t) + ')'
+      : 'Noch kein Gewicht für diese Übung gespeichert.';
+    $('tpKg').placeholder = p ? nfx(p.kg) : '0,0';
+    if (!tpKgTouched) $('tpKg').value = p ? nfx(p.kg) : '';
+  }
+
+  function setDone(x, on) {
+    var now = Date.now(), day = dayKey(now);
+    if (on) {
+      if (x.done) return;
+      x.done = true; x.doneT = now;
+      lifts = lifts.filter(function (y) { return y.pid !== x.id; });
+      lifts.unshift({ id: 'tp-' + x.id, t: now, kg: x.kg, reps: x.reps, sets: x.sets, name: x.name, pid: x.id });
+      var sid = 'tp-' + day;
+      var sess = sessions.filter(function (y) { return y.id === sid; })[0];
+      if (!sess) { sess = { id: sid, t: now, day: day, items: [] }; sessions.push(sess); }
+      sess.items.push({ group: x.group, name: x.name, kg: x.kg, sets: x.sets, reps: x.reps, pid: x.id });
+    } else {
+      if (!x.done) return;
+      x.done = false; delete x.doneT;
+      lifts = lifts.filter(function (y) { return y.pid !== x.id; });
+      sessions.forEach(function (sx) { sx.items = sx.items.filter(function (i) { return i.pid !== x.id; }); });
+      sessions = sessions.filter(function (sx) { return sx.items.length > 0; });
+    }
+    lifts.sort(function (a, b) { return b.t - a.t; });
+    sessions.sort(function (a, b) { return b.t - a.t; });
+    saveTp(); saveLifts(); saveSessions();
+    render();
+  }
+
+  function renderTp() {
+    var today = dayKey(Date.now());
+    var list = tp.filter(function (x) { return !x.done || dayKey(x.doneT) === today; })
+      .sort(function (a, b) { return (Number(a.id) || 0) - (Number(b.id) || 0); });
+    var ul = $('tpList');
+    clear(ul);
+    ul.hidden = !list.length;
+    $('tpEmpty').hidden = list.length > 0;
+    var done = list.filter(function (x) { return x.done; });
+    var vsum = done.reduce(function (a, x) { return a + tpVol(x); }, 0);
+    $('tpProg').textContent = list.length
+      ? done.length + ' von ' + list.length + ' erledigt' + (done.length ? ' · ' + fv(vsum) + ' gehoben' : '')
+      : '';
+    $('tpBar').hidden = !list.length;
+    $('tpBarFill').style.width = list.length ? (done.length / list.length * 100).toFixed(1) + '%' : '0';
+
+    list.forEach(function (x) {
+      var li = document.createElement('li');
+      if (x.done) li.className = 'done';
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'chk';
+      c.setAttribute('role', 'checkbox');
+      c.setAttribute('aria-checked', x.done ? 'true' : 'false');
+      c.setAttribute('aria-label', x.name + ' ' + tpWhat(x) + (x.done ? ', erledigt' : ', noch offen'));
+      c.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
+      c.addEventListener('click', function () {
+        setDone(x, !x.done);
+        if (x.done) tpmsg('Abgehakt: ' + x.name + ' · +' + fv(tpVol(x)) + ' bei Road to 1 Mio. kg.');
+        else tpmsg('Wieder offen: ' + x.name + '. Der Eintrag ist aus Road to 1 Mio. kg und den Statistiken entfernt.');
+      });
+      li.appendChild(c);
+      var what = document.createElement('div'); what.className = 'what';
+      what.appendChild(cell('div', x.name, 'vals'));
+      var sub = tpWhat(x) + ' = ' + fv(tpVol(x)) + ' · ' + x.group;
+      if (!x.done && x.day && x.day !== today) sub += ' · geplant am ' + dfDay.format(new Date(x.day + 'T12:00:00'));
+      what.appendChild(cell('div', sub, 'when'));
+      li.appendChild(what);
+      if (!x.done) {
+        var row = document.createElement('div'); row.className = 'btnrow';
+        var ed = document.createElement('button'); ed.type = 'button'; ed.className = 'del'; ed.textContent = 'Ändern';
+        ed.addEventListener('click', function () { editTp(x); });
+        var del = document.createElement('button'); del.type = 'button';
+        var isArmed = armedTp === x.id;
+        del.className = 'del' + (isArmed ? ' armed' : '');
+        del.textContent = isArmed ? 'Wirklich entfernen?' : 'Entfernen';
+        del.addEventListener('click', function () {
+          if (armedTp === x.id) {
+            clearTimeout(armTpTimer); armedTp = null;
+            tp = tp.filter(function (y) { return y.id !== x.id; });
+            saveTp(); renderTp(); tpmsg('Aus dem Tagesplan entfernt.');
+            return;
+          }
+          armedTp = x.id;
+          clearTimeout(armTpTimer);
+          armTpTimer = setTimeout(function () { armedTp = null; renderTp(); }, 3000);
+          renderTp();
+        });
+        row.appendChild(ed); row.appendChild(del);
+        li.appendChild(row);
+      }
+      ul.appendChild(li);
+    });
+  }
+
+  function editTp(x) {
+    tp = tp.filter(function (y) { return y.id !== x.id; });
+    saveTp();
+    $('tpGroup').value = x.group;
+    fillTpExercises();
+    var s = $('tpName');
+    if (!Array.prototype.some.call(s.options, function (o) { return o.value === x.name; })) {
+      var o = document.createElement('option'); o.value = x.name; o.textContent = x.name; s.appendChild(o);
+    }
+    s.value = x.name;
+    $('tpMore').hidden = false; $('tpNone').hidden = true; $('tpRow').hidden = false;
+    tpKgTouched = true;
+    showTpMax();
+    $('tpKg').value = nfx(x.kg);
+    $('tpSets').value = String(x.sets);
+    $('tpReps').value = String(x.reps);
+    renderTp();
+    tpmsg('Ändere die Werte und tippe auf "Zum Tagesplan hinzufügen".');
+    $('tpKg').focus();
+  }
+
+  $('tpGroup').addEventListener('change', function () {
+    tpmsg('');
+    tpKgTouched = false;
+    fillTpExercises();
+    if ($('tpGroup').value && !$('tpRow').hidden) $('tpName').focus();
+  });
+  $('tpName').addEventListener('change', function () {
+    tpKgTouched = false;
+    showTpMax();
+    if ($('tpName').value) { $('tpKg').focus(); $('tpKg').select(); }
+  });
+  $('tpKg').addEventListener('input', function () { tpKgTouched = true; });
+  $('tpf').addEventListener('input', function () { tpmsg(''); });
+  $('tpf').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var g = $('tpGroup').value, name = $('tpName').value;
+    if (!g) { tpmsg('Bitte zuerst eine Muskelgruppe wählen.', true); return; }
+    if (!name) { tpmsg('Bitte eine Übung wählen.', true); return; }
+    var kg = parse($('tpKg').value);
+    var rs = $('tpSets').value.trim(), sets = rs ? Number(rs) : 1;
+    var reps = Number($('tpReps').value.trim());
+    if (!isFinite(kg) || kg < 0 || kg > 500) { tpmsg('Gewicht: bitte einen Wert zwischen 0 und 500 kg eingeben.', true); return; }
+    if (!Number.isInteger(sets) || sets < 1 || sets > 100) { tpmsg('Sätze: bitte eine ganze Zahl von 1 bis 100 eingeben.', true); return; }
+    if (!Number.isInteger(reps) || reps < 1 || reps > 1000) { tpmsg('Wiederholungen: bitte eine ganze Zahl von 1 bis 1.000 eingeben.', true); return; }
+    kg = Math.round(kg * 100) / 100;
+    var t = Date.now();
+    while (tp.some(function (y) { return y.id === String(t); })) t++;
+    tp.push({ id: String(t), day: dayKey(t), group: g, name: name.slice(0, 60), kg: kg, sets: sets, reps: reps, done: false });
+    saveTp();
+    tpKgTouched = false;
+    $('tpName').value = ''; $('tpKg').value = ''; showTpMax();
+    tpmsg('Geplant: ' + name + ' · ' + sets + ' × ' + reps + ' × ' + nfx(kg) + ' kg');
+    renderTp();
+    $('tpName').focus();
+  });
+
+
+  /* ---------- Pausen-Timer ---------- */
+  var tm = { end: 0, total: 0, secs: 90, running: false, done: false, iv: null, ctx: null, lock: null };
+  var CIRC = 339.292;
+  var mmss = function (n) { n = Math.max(0, n); return Math.floor(n / 60) + ':' + pad(n % 60); };
+
+  function tmMsg(text) { $('tmMsg').textContent = text || ''; }
+
+  function audio() {
+    try {
+      if (!tm.ctx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) tm.ctx = new AC(); }
+      if (tm.ctx && tm.ctx.state === 'suspended') tm.ctx.resume();
+    } catch (e) {}
+    return tm.ctx;
+  }
+  function beep(n) {
+    var c = audio();
+    if (c) {
+      try {
+        var t0 = c.currentTime + 0.02;
+        for (var i = 0; i < n; i++) {
+          var o = c.createOscillator(), g = c.createGain(), st = t0 + i * 0.28;
+          o.type = 'sine'; o.frequency.value = 880;
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.exponentialRampToValueAtTime(0.5, st + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + 0.18);
+          o.connect(g); g.connect(c.destination);
+          o.start(st); o.stop(st + 0.2);
+        }
+      } catch (e) {}
+    }
+    try { if (navigator.vibrate) navigator.vibrate(n > 1 ? [180, 100, 180] : 200); } catch (e) {}
+  }
+
+  function lockOn() {
+    try {
+      if (navigator.wakeLock && !tm.lock) {
+        navigator.wakeLock.request('screen').then(function (l) {
+          tm.lock = l;
+          l.addEventListener('release', function () { tm.lock = null; });
+          if (!tm.running) lockOff();
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function lockOff() { try { if (tm.lock) { tm.lock.release(); tm.lock = null; } } catch (e) {} }
+
+  function tmDraw() {
+    var rem = tm.running ? Math.max(0, Math.ceil((tm.end - Date.now()) / 1000)) : (tm.done ? 0 : tm.secs);
+    var frac = tm.running ? Math.max(0, (tm.end - Date.now()) / (tm.total * 1000)) : (tm.done ? 0 : 1);
+    $('tmTime').textContent = mmss(rem);
+    $('tmState').textContent = tm.running ? 'Pause läuft' : tm.done ? 'Weiter geht\u2019s!' : 'Bereit';
+    $('tmRing').style.strokeDashoffset = String(CIRC * (1 - frac));
+    $('p-timer').querySelector('.ring').className = 'ring' + (tm.done ? ' done' : '');
+    $('tmStop').disabled = !tm.running;
+    Array.prototype.forEach.call(document.querySelectorAll('.pre'), function (b) {
+      b.setAttribute('aria-pressed', Number(b.getAttribute('data-s')) === tm.secs ? 'true' : 'false');
+    });
+    $('n-timer-txt').textContent = tm.running ? mmss(rem) : 'Timer';
+  }
+
+  function tmFinish(late) {
+    clearInterval(tm.iv); tm.iv = null;
+    tm.running = false; tm.done = true;
+    lockOff();
+    if (late < 5000) beep(2);
+    tmMsg('Pause vorbei.');
+    tmDraw();
+  }
+  function tmTick() {
+    if (!tm.running) return;
+    var left = tm.end - Date.now();
+    if (left <= 0) { tmFinish(-left); return; }
+    tmDraw();
+  }
+  function tmStart(secs) {
+    audio();
+    clearInterval(tm.iv);
+    tm.secs = secs; tm.total = secs; tm.end = Date.now() + secs * 1000;
+    tm.running = true; tm.done = false;
+    tm.iv = setInterval(tmTick, 250);
+    lockOn();
+    tmMsg('');
+    tmDraw();
+  }
+  function tmStop() {
+    clearInterval(tm.iv); tm.iv = null;
+    tm.running = false; tm.done = false;
+    lockOff();
+    tmMsg('Gestoppt.');
+    tmDraw();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.pre'), function (b) {
+    b.addEventListener('click', function () { tmStart(Number(b.getAttribute('data-s'))); });
+  });
+  $('tmStop').addEventListener('click', tmStop);
+  $('tmTest').addEventListener('click', function () { beep(2); tmMsg('Wenn du nichts hörst, prüfe die Lautstärke und den Stumm-Schalter am Handy.'); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { tmTick(); if (tm.running) lockOn(); }
+  });
+  tmDraw();
 
   /* ---------- Statistiken ---------- */
   function drawBars() {
@@ -1335,6 +2018,12 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
 
   async function deleteLift(x) {
     clearTimeout(armLTimer); armedL = null;
+    var pit = x.pid ? tp.filter(function (y) { return y.id === x.pid; })[0] : null;
+    if (pit) {
+      setDone(pit, false);
+      rmsg('Eintrag gelöscht. Die Übung steht wieder offen im Tagesplan.');
+      return;
+    }
     try {
       if (liftDb()) { await store.lCol.doc(x.id).delete(); }
       else { lifts = lifts.filter(function (y) { return y.id !== x.id; }); saveLifts(); renderRoad(); }
@@ -1378,7 +2067,7 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
   var persisted = null;
   var lastBackup = function () { try { return Number(localStorage.getItem(LS_BK)) || 0; } catch (e) { return 0; } };
   function bkMsg(text, isErr) { var m = $('bkMsg'); m.textContent = text || ''; m.className = 'msg' + (isErr ? ' err' : ''); }
-  var hasData = function () { return entries.length + sessions.length + lifts.length > 0; };
+  var hasData = function () { return entries.length + sessions.length + lifts.length + plan.length + tp.length > 0; };
 
   function renderBackup() {
     var last = lastBackup();
@@ -1394,8 +2083,8 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
   }
 
   function exportAll() {
-    var data = { app: 'mein-gewicht', version: 1, exported: new Date().toISOString(), weights: entries, sessions: sessions, lifts: lifts };
-    var name = 'mein-gewicht-sicherung-' + dayKey(Date.now()) + '.json';
+    var data = { app: 'mein-gewicht', version: 1, exported: new Date().toISOString(), weights: entries, sessions: sessions, lifts: lifts, plan: plan, tagesplan: tp, goal: goal };
+    var name = 'level-up-sicherung-' + dayKey(Date.now()) + '.json';
     try {
       var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -1434,11 +2123,46 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
     var a = mergeInto(entries, d.weights, valid);
     var b = mergeInto(sessions, d.sessions, validSess);
     var c = mergeInto(lifts, d.lifts, validLift);
-    saveLocal(); saveSessions(); saveLifts();
+    var e = mergePlanIn(d.plan);
+    var f = mergeTp(d.tagesplan);
+    var gz = 0;
+    if (goal === null && validGoal(d.goal)) { goal = d.goal; saveGoal(); gz = 1; }
+    saveLocal(); saveSessions(); saveLifts(); savePlan(); saveTp();
     render();
-    bkMsg(a + b + c === 0
+    bkMsg(a + b + c + e + f + gz === 0
       ? 'Nichts Neues in dieser Datei. Alles war schon vorhanden.'
-      : 'Übernommen: ' + a + ' Körperwerte, ' + b + ' Trainingstage, ' + c + ' Einträge bei Road to 1 Mio. kg. Vorhandenes blieb unverändert.');
+      : 'Übernommen: ' + a + ' Körperwerte, ' + b + ' Trainingstage, ' + c + ' Einträge bei Road to 1 Mio. kg, ' + e + ' Übungen im Trainingsplan, ' + f + ' geplante Übungen im Tagesplan' + (gz ? ', Zielgewicht' : '') + '. Vorhandenes blieb unverändert.');
+  }
+
+  function mergeTp(incoming) {
+    var have = {}, n = 0;
+    tp.forEach(function (x) { have[x.id] = true; });
+    (Array.isArray(incoming) ? incoming : []).forEach(function (x) {
+      if (!validTp(x) || have[x.id]) return;
+      have[x.id] = true;
+      tp.push(x);
+      n++;
+    });
+    return n;
+  }
+
+  function mergePlanIn(incoming) {
+    var have = {}, n = 0;
+    plan.forEach(function (x) { have[keyOf(x.name)] = true; });
+    var add = function (x, g, t) {
+      var k = keyOf(x);
+      if (!x || have[k]) return;
+      have[k] = true;
+      plan.push({ id: String(t), group: g, name: String(x).slice(0, 60), t: t });
+      n++;
+    };
+    (Array.isArray(incoming) ? incoming : []).forEach(function (x, i) {
+      if (validPlan(x)) add(x.name, x.group, typeof x.t === 'number' ? x.t : Date.now() + i);
+    });
+    suggestions('').forEach(function (x, i) {   // Übungen aus importierten Trainings ebenfalls in den Plan
+      if (grp(x.group)) add(x.name, x.group, Date.now() + 1000 + i);
+    });
+    return n;
   }
 
   $('bkExport').addEventListener('click', exportAll);
@@ -1465,14 +2189,18 @@ ul.weeks .cur .wl { color: var(--fg); font-weight: 600; }
   function render() {
     renderDaten();
     renderTraining();
+    renderPlan();
+    renderTp();
+    fillTpExercises();
     renderRoad();
     renderBackup();
     if (!$('p-statistiken').hidden) renderStats();
   }
 
+  loadGoal();
   draft = ls(LS_DRAFT, function (i) { return i && typeof i.name === 'string' && typeof i.kg === 'number' && typeof i.id === 'string'; });
   buildTabs();
-  window.addEventListener('hashchange', showTab);
+  window.addEventListener('hashchange', function () { showTab(); window.scrollTo(0, 0); });
   showTab();
   render();
   init();
